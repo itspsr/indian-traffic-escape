@@ -10,8 +10,8 @@
      Loading/initialising it top-level on GitHub Pages hangs boot forever. -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;background:#0b1020;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;user-select:none}
-#game{position:fixed;inset:0}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;background:linear-gradient(180deg,#35507e,#ff9e5e 55%,#b21f1f);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;user-select:none}
+#game{position:fixed;inset:0;background:linear-gradient(180deg,#35507e,#ff9e5e 55%,#7a3b2e)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,10,.55) 100%)}
 #grade{position:fixed;inset:0;pointer-events:none;z-index:12;mix-blend-mode:overlay;opacity:.55;background:linear-gradient(180deg,rgba(255,150,70,.20),rgba(20,40,90,.16) 62%,rgba(0,0,20,.28))}
 body[data-grade="warm"] #grade{background:linear-gradient(180deg,rgba(255,140,40,.34),rgba(120,40,10,.20) 70%,rgba(40,10,0,.30));opacity:.65}
@@ -42,7 +42,14 @@ canvas{display:block}
 .barwrap{width:min(420px,80vw);height:14px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
 #loadbar{height:100%;width:0%;background:linear-gradient(90deg,#ff9933,#fff,#138808);transition:width .25s}
 #loadmsg{margin-top:12px;font-size:14px;opacity:.9}
-#menu{background:linear-gradient(180deg,rgba(5,8,25,.25),rgba(5,8,25,.78));justify-content:flex-end;padding-bottom:4vh}
+#menu{background:linear-gradient(180deg,rgba(53,80,126,.55),rgba(255,158,94,.35) 45%,rgba(5,8,25,.82));justify-content:flex-end;padding-bottom:4vh}
+#bootStatus{margin:10px 0 2px;text-align:center;font-size:14px;font-weight:700}
+#bootBarWrap{height:10px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.5);margin-top:6px}
+#bootBar{height:100%;width:5%;background:linear-gradient(90deg,#ff9933,#fff,#138808);transition:width .25s}
+body.safe #grade,body.safe #post,body.safe #fx{display:none}
+body.safe #game canvas{filter:none!important}
+body.safe .panel,body.safe #levelHud{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.booting #menu .btn{opacity:.55}
 .logo{text-align:center;margin-bottom:14px}
 .logo h1{font-size:clamp(30px,7vw,64px);line-height:1.02;text-shadow:0 5px 22px rgba(0,0,0,.65)}
 .logo h1 .o{color:#ff9933}.logo h1 .g{color:#2ee06f}
@@ -146,6 +153,7 @@ select,input[type=range]{accent-color:#ff8a1e}
   <div class="logo"><h1><span class="o">INDIAN</span> TRAFFIC<br><span class="g">ESCAPE</span> 2.0</h1>
   <p>Dodge the trucks. Outrun the police. Own the highway.</p></div>
   <div class="panel">
+    <div id="bootStatus">⏳ Engine start ho raha hai…</div><div id="bootBarWrap"><div id="bootBar"></div></div>
     <div class="modes">
       <button class="btn primary" data-mode="levels" style="grid-column:1/-1">🏆 LEVELS — UNLIMITED<small>Level paar karo, game hard hota jayega. Kabhi end nahi!</small></button>
       <button class="btn" data-mode="endless">▶ ENDLESS HIGHWAY<small>Near misses = coins</small></button>
@@ -270,17 +278,45 @@ select,input[type=range]{accent-color:#ff8a1e}
     errs.push(String(m));
     if(!window.__ITE_BOOTED__)window.__ITE_SHOW_ERROR__('Error: '+m);
   });
-  setTimeout(function(){
-    if(!window.__ITE_BOOTED__)
+  /* Menu-first: show the HTML menu immediately, before the module or any
+     WebGL work. 3D loads lazily behind it; if WebGL fails the menu (and
+     then the error overlay) is visible instead of a blank screen. */
+  try{
+    var ua=navigator.userAgent||'';
+    var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
+      (('ontouchstart' in window)&&Math.min(screen.width||999,screen.height||999)<=820);
+    if(mobile||/[?&]safe=1/.test(location.search))document.body.classList.add('safe');
+    document.body.classList.add('booting');
+    var ld=document.getElementById('loading'); if(ld)ld.classList.remove('on');
+    var mn=document.getElementById('menu'); if(mn)mn.classList.add('on');
+    var btns=document.querySelectorAll('#menu .btn');
+    for(var i=0;i<btns.length;i++)btns[i].disabled=true;
+    window.__ITE_MENU_FIRST__=true;
+  }catch(e){}
+  /* Progress-aware watchdog: slow phones get time as long as boot keeps
+     making progress; only a truly stuck boot shows the error. */
+  window.__ITE_PROGRESS__=0; window.__ITE_PROGRESS_AT__=Date.now();
+  var wd=setInterval(function(){
+    if(window.__ITE_BOOTED__){ clearInterval(wd); return; }
+    if(Date.now()-window.__ITE_PROGRESS_AT__>30000){
+      clearInterval(wd);
       window.__ITE_SHOW_ERROR__('Game load hone me zyada time lag raha hai.'+(errs.length?' Wajah: '+errs[errs.length-1]:' Internet slow ho sakta hai, ya browser purana hai.'));
-  },25000);
+    }
+  },5000);
 })();
 </script>
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
-import { GLTFLoader } from './lib/GLTFLoader.js';
-import { DRACOLoader } from './lib/DRACOLoader.js';
-import { Reflector } from './lib/Reflector.js';
+/* GLTF/DRACO/Reflector are dynamic-imported only when actually needed
+   (desktop high quality / GLB car chosen) — never on mobile boot. */
+const IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||
+  (('ontouchstart' in window)&&Math.min(screen.width||999,screen.height||999)<=820);
+const SAFE=IS_MOBILE||/[?&]safe=1/.test(location.search);
+const NO_WEBGL=/[?&]nowebgl=1/.test(location.search); // diagnostic / test hook
+if(SAFE)document.body.classList.add('safe');
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 
 /* ============ Poki SDK adapter (guarded; standalone-safe) ============ */
 const Poki = {
@@ -371,6 +407,7 @@ const DEF_SAVE = {coins:800, owned:['hatch'], vehicle:'hatch', paint:0, paintsOw
   bestRun:0, nearTotal:0, escapes3:0, distTotal:0, ttBest:0, missionsDone:[], dailyDay:'', dailyDone:false, achievements:[], dailyRewardDay:'', dailyStreak:0, cowsMoved:0, breakers:0, pedsSaved:0, nosCount:0, crashes:0,
   settings:{quality:'med', tod:'sunset', weather:'clear', sound:true, music:true, grade:'cinematic', hdriSky:false, zone:'auto'}};
 let save = loadSave();
+if(SAFE){ save.settings.quality='low'; save.settings.hdriSky=false; } // ultra-safe mobile default
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function loadSave(){ try{ const s=JSON.parse(lsGet('ite2_save')); if(s&&s.coins!==undefined) return Object.assign(JSON.parse(JSON.stringify(DEF_SAVE)),s,{settings:Object.assign({},DEF_SAVE.settings,s.settings||{}),upg:Object.assign({},DEF_SAVE.upg,s.upg||{})}); }catch(e){} return JSON.parse(JSON.stringify(DEF_SAVE)); }
@@ -470,7 +507,7 @@ const AudioSys = {
 
 /* ============ Three.js scene ============ */
 const LANES=[-6.75,-2.25,2.25,6.75]; // 4 lanes, left-hand traffic flavour
-const ROAD_W=19, SEG=60, SEGS=14;
+const ROAD_W=19, SEG=60, SEGS=SAFE?6:14;
 let renderer, scene, camera, sun, hemi, headlight, rainPts, skyDome, sunGlow, stars;
 const roadMats=[], buildingMats=[], lampGlows=[], neonMats=[], lightPools=[], puddleMats=[], fogCones=[], signalMats=[]; let sprayPts, fpsEMA=60, dynScale=1, dynT=0;
 let wetReflector=null, fogPlanes=[], hdriTex=null, hdriBucket='', pmremGen=null;
@@ -496,13 +533,14 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 
-function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w;c.height=h; draw(c.getContext('2d'),w,h);
-  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
-function signTexture(text, sub, bg='#0a6c2f'){ return canvasTex(512,192,(x,w,h)=>{
+function canvasTex(w,h,draw){ if(SAFE&&w>=256){w>>=1;h>>=1;}
+  const c=document.createElement('canvas'); c.width=w;c.height=h; draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=SAFE?1:4; return t; }
+function signTexture(text, sub, bg='#0a6c2f'){ const k='s|'+text+'|'+sub+'|'+bg; if(TEX[k])return TEX[k]; return TEX[k]=canvasTex(512,192,(x,w,h)=>{
   x.fillStyle=bg; x.fillRect(0,0,w,h); x.strokeStyle='#fff'; x.lineWidth=10; x.strokeRect(8,8,w-16,h-16);
   x.fillStyle='#fff'; x.textAlign='center'; x.font='bold 58px Arial'; x.fillText(text,w/2,sub?86:118);
   if(sub){ x.font='bold 40px Arial'; x.fillText(sub,w/2,150); } }); }
-function boardTexture(text,bg,fg='#fff'){ return canvasTex(512,160,(x,w,h)=>{
+function boardTexture(text,bg,fg='#fff'){ const k='b|'+text+'|'+bg+'|'+fg; if(TEX[k])return TEX[k]; return TEX[k]=canvasTex(512,160,(x,w,h)=>{
   x.fillStyle=bg; x.fillRect(0,0,w,h); x.fillStyle=fg; x.textAlign='center';
   x.font='bold 62px Arial'; x.fillText(text,w/2,102); }); }
 
@@ -541,7 +579,7 @@ function asphaltTex(){ if(TEX.asphalt) return TEX.asphalt;
       gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.5,'rgba(0,0,0,.20)'); gr.addColorStop(1,'rgba(0,0,0,0)');
       x.fillStyle=gr; x.fillRect(w*p-46,0,92,h); });
   });
-  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=SAFE?1:8; t.colorSpace=THREE.SRGBColorSpace;
   TEX.asphalt=t; return t; }
 function groundTex(){ if(!TEX.ground){ TEX.ground=noiseTex('#5d7038',['#71864a','#4c5e2e','#8a7a48','#667c40'],15000,256);
   TEX.ground.wrapS=TEX.ground.wrapT=THREE.RepeatWrapping; TEX.ground.repeat.set(18,5);
@@ -603,9 +641,11 @@ function extrudeProfile(pts,width,material,bevel=0.07){
    Sports model by vicent091036, CC BY 4.0, via three.js examples (see CREDITS.md).
    Falls back to procedural mesh until loaded / if load fails. */
 let glbSport=null, glbSportLoading=false;
-function loadGLBModels(){
+async function loadGLBModels(){
   if(glbSport||glbSportLoading) return; glbSportLoading=true;
   try{
+    const [{GLTFLoader},{DRACOLoader}]=await Promise.all([
+      import('./lib/GLTFLoader.js'),import('./lib/DRACOLoader.js')]);
     const draco=new DRACOLoader(); draco.setDecoderPath('./lib/draco/'); if(typeof WebAssembly==='undefined')draco.setDecoderConfig({type:'js'});
     const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
     loader.load('./models/sport.glb',gltf=>{
@@ -1218,6 +1258,7 @@ function hdriBucketFor(){ if(save.settings.weather==='rain')return'rain';
   const p=G.todPhase; if(p<0.18||p>0.92)return'night'; if(p>0.68&&p<=0.92)return'sunset';
   if(p>=0.18&&p<0.4)return'dawn'; return'day'; }
 function updateHDRI(force){
+  if(SAFE||save.settings.quality==='low'||!pmremGen||!scene) return; // no PMREM on mobile/low
   const bucket=hdriBucketFor();
   if(!force&&bucket===hdriBucket)return; hdriBucket=bucket;
   const P={day:['#7db8e8','#cfe8f7','#e8f2e2','#5d7038','#fff6e0',0.30],
@@ -1261,14 +1302,15 @@ function updateHDRI(force){
   applyHDRIsky();
 }
 function applyHDRIsky(){
-  const on=!!save.settings.hdriSky&&!!hdriTex;
+  if(!scene)return;
+  const on=!SAFE&&!!save.settings.hdriSky&&!!hdriTex;
   if(skyDome)skyDome.visible=!on;
   scene.background=on?hdriTex:new THREE.Color(0xf2a56b);
 }
 
 /* ============ Pooled particle system ============ */
 const pools={};
-function makePool(name,n,size,color,additive,opacity,gravity,drag=0.6){
+function makePool(name,n,size,color,additive,opacity,gravity,drag=0.6){ if(SAFE)n=Math.max(40,n>>2);
   const pos=new Float32Array(n*3), col=new Float32Array(n*3);
   for(let i=0;i<n;i++)pos[i*3+1]=-60;
   const geo=new THREE.BufferGeometry();
@@ -1311,18 +1353,51 @@ function updateParticles(dt){
       P.pts.geometry.attributes.color.needsUpdate=true; } }
 }
 
+/* Planar reflector: dynamic-imported, desktop high/ultra only. */
+let reflectorLoading=false;
+async function ensureReflector(){
+  if(SAFE||wetReflector||reflectorLoading||!scene)return;
+  if(save.settings.quality!=='high'&&save.settings.quality!=='ultra')return; reflectorLoading=true;
+  try{
+    const {Reflector}=await import('./lib/Reflector.js');
+    const reflShader={ uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},opacity:{value:0.42}},
+      vertexShader:`uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vPuv;
+        void main(){ vUv=textureMatrix*vec4(position,1.0); vPuv=uv;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader:`uniform sampler2D tDiffuse; uniform vec3 color; uniform float opacity;
+        varying vec4 vUv; varying vec2 vPuv;
+        void main(){ vec3 refl=texture2DProj(tDiffuse,vUv).rgb;
+          float edge=smoothstep(0.0,0.16,vPuv.x)*smoothstep(1.0,0.84,vPuv.x)
+                    *smoothstep(0.0,0.10,vPuv.y)*smoothstep(1.0,0.72,vPuv.y);
+          gl_FragColor=vec4(refl*color,opacity*edge);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`};
+    wetReflector=new Reflector(new THREE.PlaneGeometry(ROAD_W,110),
+      {clipBias:0.003,textureWidth:512,textureHeight:512,color:0x9fb4c4,shader:reflShader});
+    wetReflector.rotation.x=-Math.PI/2; wetReflector.position.y=0.03;
+    wetReflector.material.transparent=true; wetReflector.material.depthWrite=false;
+    wetReflector.visible=false; scene.add(wetReflector);
+  }catch(e){ wetReflector=null; }
+  reflectorLoading=false;
+}
+
 /* ============ Init ============ */
-function init(){
+async function init(progress){
+  const prog=(p,m)=>{ if(progress)progress(p,m); };
+  if(NO_WEBGL) throw new Error('WebGL test mode (?nowebgl=1) — menu phir bhi dikh raha hai.');
   { const tc=document.createElement('canvas');
     const gl=tc.getContext('webgl2')||tc.getContext('webgl')||tc.getContext('experimental-webgl');
     if(!gl) throw new Error('WebGL band hai is browser me. Browser settings me hardware acceleration / WebGL on karo, ya Chrome try karo.'); }
-  try{ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
-  catch(e1){ try{ renderer=new THREE.WebGLRenderer({antialias:true}); }
-    catch(e2){ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'}); } }
+  try{ renderer=new THREE.WebGLRenderer({antialias:!SAFE,powerPreference:SAFE?'low-power':'high-performance',failIfMajorPerformanceCaveat:false}); }
+  catch(e1){ try{ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'}); }
+    catch(e2){ renderer=new THREE.WebGLRenderer({antialias:false}); } }
   renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault();
     if(window.__ITE_SHOW_ERROR__)window.__ITE_SHOW_ERROR__('Graphics context kho gaya (browser ne GPU reset kiya). Dobara try karo.'); });
+  renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload());
+  renderer.setPixelRatio(1); // start at 1x always; applyQuality raises on desktop only
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=!SAFE; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.useLegacyLights=false;
@@ -1349,37 +1424,17 @@ function init(){
   scene.add(skyDome);
   sunGlow=glowSprite(0xffb066,150,0.75); scene.add(sunGlow);
   // stars (fade in at night)
-  { const N=700,pos=new Float32Array(N*3);
+  { const N=SAFE?180:700,pos=new Float32Array(N*3);
     for(let i=0;i<N;i++){ const a=rand(0,Math.PI*2),e=rand(0.08,1.4),R=700;
       pos[i*3]=Math.cos(a)*Math.cos(e)*R; pos[i*3+1]=Math.sin(e)*R; pos[i*3+2]=Math.sin(a)*Math.cos(e)*R; }
     const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
     stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.7,sizeAttenuation:false,
       transparent:true,opacity:0,fog:false,depthWrite:false})); scene.add(stars); }
-  // HDRI lighting: equirect canvas sky (HDR-like sun blob) -> PMREM environment
-  try{ pmremGen=new THREE.PMREMGenerator(renderer); updateHDRI(true); }catch(e){ pmremGen=null; }
-  // planar reflection: wet-road mirror (High/Ultra + rain/night only, 512px)
-  try{
-    const reflShader={ uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},opacity:{value:0.42}},
-      vertexShader:`uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 vPuv;
-        void main(){ vUv=textureMatrix*vec4(position,1.0); vPuv=uv;
-          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader:`uniform sampler2D tDiffuse; uniform vec3 color; uniform float opacity;
-        varying vec4 vUv; varying vec2 vPuv;
-        void main(){ vec3 refl=texture2DProj(tDiffuse,vUv).rgb;
-          float edge=smoothstep(0.0,0.16,vPuv.x)*smoothstep(1.0,0.84,vPuv.x)
-                    *smoothstep(0.0,0.10,vPuv.y)*smoothstep(1.0,0.72,vPuv.y);
-          gl_FragColor=vec4(refl*color,opacity*edge);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`};
-    wetReflector=new Reflector(new THREE.PlaneGeometry(ROAD_W,110),
-      {clipBias:0.003,textureWidth:512,textureHeight:512,color:0x9fb4c4,shader:reflShader});
-    wetReflector.rotation.x=-Math.PI/2; wetReflector.position.y=0.03;
-    wetReflector.material.transparent=true; wetReflector.material.depthWrite=false;
-    wetReflector.visible=false; scene.add(wetReflector);
-  }catch(e){ wetReflector=null; }
-  // volumetric fog: layered alpha planes drifting ahead of the player
-  { const fogTexC=canvasTex(256,128,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h);
+  // Heavy effects are desktop-only and lazy: no PMREM/HDRI, no planar
+  // Reflector render target, no volumetric fog planes on mobile/low.
+  if(!SAFE){ try{ pmremGen=new THREE.PMREMGenerator(renderer); updateHDRI(true); }catch(e){ pmremGen=null; } }
+  if(!SAFE) ensureReflector();
+  if(!SAFE){ const fogTexC=canvasTex(256,128,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h);
       g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.55,'rgba(255,255,255,.55)');
       g.addColorStop(1,'rgba(255,255,255,.9)'); x.fillStyle=g; x.fillRect(0,0,w,h);
       x.globalCompositeOperation='destination-out';
@@ -1395,17 +1450,19 @@ function init(){
   initParticles();
   camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,0.1,900);
   hemi=new THREE.HemisphereLight(0xcfe8ff,0x6d7a52,0.95); scene.add(hemi);
-  sun=new THREE.DirectionalLight(0xfff2d9,2.1); sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
+  sun=new THREE.DirectionalLight(0xfff2d9,2.1); sun.castShadow=!SAFE;
+  sun.shadow.mapSize.set(SAFE?512:2048,SAFE?512:2048);
   sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.03; sun.shadow.radius=4;
   sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-30;sun.shadow.camera.far=260;
   scene.add(sun); scene.add(sun.target);
   // sun/moon sprite + clouds
-  for(let i=0;i<22;i++){ const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex(),
+  for(let i=0;i<(SAFE?8:22);i++){ const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex(),
       transparent:true,opacity:rand(0.28,0.55),color:0xffd9c4,depthWrite:false,fog:false}));
     c.scale.set(rand(150,280),rand(30,55),1);
     c.position.set(rand(-320,320),rand(85,165),rand(-560,60)); c.userData.cloud=true; scene.add(c); }
-  for(let i=0;i<SEGS;i++){ const s=makeSegment(i); segments.push(s); scene.add(s); }
+  for(let i=0;i<SEGS;i++){ const s=makeSegment(i); segments.push(s); scene.add(s);
+    prog(45+Math.round(35*(i+1)/SEGS),'Highway ban raha hai… '+(i+1)+'/'+SEGS);
+    if(i%2===1)await nextFrame(); }
   buildPlayer();
   // showroom platform: PBR metal disc + neon ring (menu/garage, all effects apply)
   showroom=new THREE.Group();
@@ -1419,7 +1476,7 @@ function init(){
   const sglow=glowSprite(0xff8a1e,11,0.35); sglow.position.y=0.7; showroom.add(sglow);
   showroom.position.set(LANES[1],0,0); scene.add(showroom);
   // rain
-  const rainGeo=new THREE.BufferGeometry(); const N=1400; const pos=new Float32Array(N*3);
+  const rainGeo=new THREE.BufferGeometry(); const N=SAFE?350:1400; const pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){ pos[i*3]=rand(-45,45); pos[i*3+1]=rand(0,42); pos[i*3+2]=rand(-70,25); }
   rainGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const rainTex=canvasTex(16,64,(x)=>{ const gr=x.createLinearGradient(0,0,0,64);
@@ -1428,12 +1485,13 @@ function init(){
   rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({map:rainTex,color:0xbfd8ff,size:0.85,
     transparent:true,opacity:0.65,depthWrite:false}));
   rainPts.visible=false; scene.add(rainPts);
-  { const N=420,pos=new Float32Array(N*3);
+  { const N=SAFE?120:420,pos=new Float32Array(N*3);
     for(let i=0;i<N;i++){pos[i*3]=rand(-1,1);pos[i*3+1]=rand(0,1.4);pos[i*3+2]=rand(0,4);}
     const sg2=new THREE.BufferGeometry(); sg2.setAttribute('position',new THREE.BufferAttribute(pos,3));
     sprayPts=new THREE.Points(sg2,new THREE.PointsMaterial({color:0xcfe2ff,size:0.16,transparent:true,opacity:0.55,depthWrite:false}));
     sprayPts.visible=false; scene.add(sprayPts); }
-  applyQuality(); applyWeather(); applyGrade(); bindUI(); loadGLBModels();
+  applyQuality(); applyWeather(); applyGrade(); bindUI();
+  if(!SAFE) setTimeout(()=>{ if(veh().type==='glb')loadGLBModels(); },2500);
   const onResize=()=>{ const w=innerWidth,h=innerHeight; if(!w||!h)return;
     camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); };
   addEventListener('resize',onResize); addEventListener('orientationchange',()=>setTimeout(onResize,250));
@@ -1464,29 +1522,36 @@ function buildPlayer(){
   scene.add(player);
 }
 function suggestedQuality(){ const mem=navigator.deviceMemory||4, cores=navigator.hardwareConcurrency||4;
-  const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  if(mobile&&mem<=3)return'low'; if(mobile)return'med';
+  if(SAFE)return'low';
   return (mem>=8&&cores>=8)?'ultra':(cores>=4?'high':'med'); }
+let lastQualityKey='';
 function applyQuality(){
+  if(SAFE)save.settings.quality='low';
   const q=save.settings.quality;
-  const cap={low:1,med:1.5,high:2,ultra:2.5}[q]||1.5;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,cap)*dynScale);
-  renderer.shadowMap.enabled=q!=='low';
-  renderer.shadowMap.type=q==='ultra'?THREE.VSMShadowMap:THREE.PCFSoftShadowMap;
-  sun.castShadow=q!=='low';
+  const cap=SAFE?1:({low:1,med:1.5,high:2,ultra:2.5}[q]||1.5);
+  renderer.setPixelRatio(Math.max(0.5,Math.min(devicePixelRatio||1,cap)*dynScale));
+  renderer.setSize(innerWidth,innerHeight); // actually apply pixelRatio to buffer
+  const shadowsOn=!SAFE&&q!=='low';
+  renderer.shadowMap.enabled=shadowsOn;
+  renderer.shadowMap.type=(!SAFE&&q==='ultra')?THREE.VSMShadowMap:THREE.PCFSoftShadowMap;
+  sun.castShadow=shadowsOn;
+  if(!SAFE&&(q==='high'||q==='ultra'))ensureReflector();
+  if(!SAFE&&q!=='low'&&!pmremGen){ try{ pmremGen=new THREE.PMREMGenerator(renderer); updateHDRI(true); }catch(e){} }
   sun.shadow.radius=q==='ultra'?9:q==='high'?5:3.5;
   sun.shadow.blurSamples=q==='ultra'?18:8;
   sun.shadow.bias=q==='ultra'?-0.00008:-0.0004;
-  const sh={low:512,med:1024,high:2048,ultra:4096}[q]||1024;
+  const sh=SAFE?512:({low:512,med:1024,high:2048,ultra:4096}[q]||1024);
   sun.shadow.mapSize.set(sh,sh);
   if(rainPts)rainPts.visible=save.settings.weather==='rain'&&q!=='low';
   if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
-  scene.traverse(o=>{ if(o.material) o.material.needsUpdate=true; });
+  const key=q+'_'+shadowsOn+'_'+renderer.shadowMap.type;
+  if(key!==lastQualityKey){ lastQualityKey=key;
+    scene.traverse(o=>{ if(o.material) o.material.needsUpdate=true; }); }
 }
 function applyGrade(){ document.body.dataset.grade=save.settings.grade||'cinematic'; }
 function applyWeather(){
   const w=save.settings.weather;
-  rainPts.visible = w==='rain';
+  if(rainPts)rainPts.visible = w==='rain'&&save.settings.quality!=='low';
   const wet=w==='rain';
   roadMats.forEach(m=>{ m.roughness=wet?0.22:0.93; m.metalness=wet?0.12:0.02;
     m.envMapIntensity=wet?1.5:0.5; m.color.setHex(wet?0x9aa2b5:0xffffff); });
@@ -2065,7 +2130,7 @@ function updateEnvironment(dt){
   scene.children.forEach(o=>{ if(o.userData&&o.userData.cloud){ o.position.x+=dt*1.2;
     if(o.position.z>player.position.z+60)o.position.z-=480;
     if(o.position.x>190)o.position.x=-190; } });
-  if(rainPts.visible){ const pos=rainPts.geometry.attributes.position;
+  if(rainPts&&rainPts.visible){ const pos=rainPts.geometry.attributes.position;
     for(let i=0;i<pos.count;i++){ let y=pos.getY(i)-dt*46; if(y<0)y=42; pos.setY(i,y); }
     pos.needsUpdate=true; rainPts.position.set(player.position.x,0,player.position.z-18);
     if(Math.random()<dt*0.05){ AudioSys.thunder(); toast('⛈'); } }
@@ -2159,8 +2224,8 @@ function refreshGarage(){
     <b>${save.vehicle===v.id?'✅ Selected':owned?'Tap to select':'🪙 '+v.price.toLocaleString('en-IN')}</b></div>`; }).join('');
   document.querySelectorAll('[data-veh]').forEach(el=>el.onclick=()=>{
     const v=VEHICLES.find(x=>x.id===el.dataset.veh);
-    if(save.owned.includes(v.id)){ save.vehicle=v.id; buildPlayer(); toast(`🚗 ${v.name} selected`); }
-    else if(save.coins>=v.price){ save.coins-=v.price; save.owned.push(v.id); save.vehicle=v.id; buildPlayer(); toast(`🎉 ${v.name} unlocked!`); AudioSys.coin(); spawnP('debris',player.position.x,2.4,player.position.z,60,3,4.5,1.4); checkMissions(); checkAchievements(); }
+    if(save.owned.includes(v.id)){ save.vehicle=v.id; if(v.type==='glb')loadGLBModels(); buildPlayer(); toast(`🚗 ${v.name} selected`); }
+    else if(save.coins>=v.price){ save.coins-=v.price; save.owned.push(v.id); save.vehicle=v.id; if(v.type==='glb')loadGLBModels(); buildPlayer(); toast(`🎉 ${v.name} unlocked!`); AudioSys.coin(); spawnP('debris',player.position.x,2.4,player.position.z,60,3,4.5,1.4); checkMissions(); checkAchievements(); }
     else { toast(`🪙 ${v.price.toLocaleString('en-IN')} coins chahiye — levels khelo!`); return; }
     persist(); refreshGarage(); });
   $('swatches').innerHTML=PAINTS.map((c,i)=>{ const owned=(save.paintsOwned||[0]).includes(i);
@@ -2236,7 +2301,9 @@ function bindUI(){
   $('sndChk').checked=save.settings.sound; $('musChk').checked=save.settings.music;
   $('gradeSel').value=save.settings.grade||'cinematic'; $('hdriChk').checked=!!save.settings.hdriSky; applyGrade();
   $('muteBtn').textContent=save.settings.sound?'🔊':'🔇';
-  $('qSel').onchange=e=>{ save.settings.quality=e.target.value; applyQuality(); persist(); };
+  $('qSel').onchange=e=>{ save.settings.quality=SAFE?'low':e.target.value;
+    if(SAFE){ e.target.value='low'; toast('📱 Mobile par Low quality hi chalegi — blank screen rokne ke liye'); }
+    applyQuality(); persist(); };
   $('todSel').onchange=e=>{ save.settings.tod=e.target.value; persist(); };
   $('wxSel').onchange=e=>{ save.settings.weather=e.target.value; applyWeather(); persist(); };
   $('gradeSel').onchange=e=>{ save.settings.grade=e.target.value; applyGrade(); persist(); };
@@ -2274,16 +2341,29 @@ function bindUI(){
 /* ============ Boot ============ */
 (async function boot(){
   const bar=$('loadbar'), msg=$('loadmsg');
-  const step=(p,m)=>{ bar.style.width=p+'%'; msg.textContent=m; };
+  const step=(p,m)=>{ window.__ITE_PROGRESS__=p; window.__ITE_PROGRESS_AT__=Date.now();
+    if(bar)bar.style.width=p+'%'; if(msg)msg.textContent=m;
+    const bb=$('bootBar'), bs=$('bootStatus');
+    if(bb)bb.style.width=p+'%'; if(bs)bs.textContent='⏳ '+m+' ('+p+'%)'; };
   try{
-    step(15,'Warming up the engine…'); await Poki.init();
-    step(40,'Building the highway…'); init();
-    step(75,'Painting dhabas & toll plazas…');
-    await new Promise(r=>setTimeout(r,350));
+    show('menu'); // menu first, 3D lazy behind it
+    step(10,'Engine start ho raha hai…'); await nextFrame();
+    await Poki.init();
+    step(25,'Graphics check ho raha hai…'); await nextFrame();
+    await init(step);
+    step(92,'Dhabas & toll plazas ready…'); await nextFrame();
     step(100,'Ready! Horn OK Please 📯');
     updateCoins(); updateDailyBtn(); G.state='menu'; $('topbar').classList.add('on'); applyZone(zoneAt(0),false);
-    window.__ITE_BOOTED__=true; document.getElementById('errOverlay').classList.remove('on'); show('menu'); Poki.loadingFinished();
+    window.__ITE_BOOTED__=true; document.getElementById('errOverlay').classList.remove('on');
+    document.body.classList.remove('booting');
+    document.querySelectorAll('#menu .btn').forEach(b=>b.disabled=false);
+    const bs=$('bootStatus'), bw=$('bootBarWrap');
+    if(bs)bs.textContent='✅ Ready hai — mode chuno, drive karo!';
+    if(bw)bw.style.display='none';
+    show('menu'); Poki.loadingFinished();
   }catch(e){
+    document.body.classList.remove('booting');
+    const bs=$('bootStatus'); if(bs)bs.textContent='⚠️ 3D load nahi hua — wajah neeche hai.';
     console.error('Boot failed',e);
 if(window.__ITE_SHOW_ERROR__)window.__ITE_SHOW_ERROR__('Error: '+((e&&e.message)||e));
     else msg.textContent='Game load nahi hua: '+((e&&e.message)||e);
