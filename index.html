@@ -6,7 +6,8 @@
 <title>Indian Traffic Escape 2.0</title>
 <meta name="description" content="Drive India's highways. Dodge trucks, autos and buses, outrun the police, upgrade your ride. Free browser driving game.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚕</text></svg>">
-<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+<!-- Poki SDK is loaded dynamically ONLY when embedded on Poki (see Poki.init).
+     Loading/initialising it top-level on GitHub Pages hangs boot forever. -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;user-select:none}
@@ -117,9 +118,7 @@ select,input[type=range]{accent-color:#ff8a1e}
 @media(max-height:620px){.logo h1{font-size:30px}.logo p{display:none}.btn{padding:9px 12px;font-size:15px}.btn.primary{padding:11px}.panel{padding:12px}}
 @media(max-width:560px){.modes{grid-template-columns:1fr}#minimap{display:none}#speedo{width:96px;height:96px}#speed{font-size:30px}}
 </style>
-<script type="importmap">
-{"imports":{"three":"./lib/three.module.min.js"}}
-</script>
+<!-- No importmap: older iOS Safari (<16.4) does not support it. Relative imports only. -->
 </head>
 <body>
 <div id="game"></div><div id="grade"></div><div id="fx"></div><div id="post"></div><div id="rainFx"></div><div id="wiper"></div>
@@ -241,16 +240,36 @@ select,input[type=range]{accent-color:#ff8a1e}
 <div id="rotate"><div style="font-size:54px">📱↻</div><h2>Rotate your phone</h2><p>Indian Traffic Escape plays best in landscape.</p></div>
 
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.min.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { DRACOLoader } from './lib/DRACOLoader.js';
 import { Reflector } from './lib/Reflector.js';
 
 /* ============ Poki SDK adapter (guarded; standalone-safe) ============ */
 const Poki = {
-  sdk: (typeof window !== 'undefined' && window.PokiSDK) ? window.PokiSDK : null,
+  sdk: null,
   ready: false,
-  async init(){ if(!this.sdk) return; try{ await this.sdk.init(); this.ready=true; }catch(e){} },
+  // Poki SDK only works inside Poki's iframe. Top-level (GitHub Pages / iPhone
+  // Safari) its init() never resolves and spams measure() in a loop, hanging
+  // boot on the loading screen — so only load it when embedded / on poki.*,
+  // and race init against a timeout so boot can never hang on it.
+  async init(){
+    let embedded=false; try{ embedded = window.self!==window.top; }catch(e){ embedded=true; }
+    if(!embedded && !/(^|\.)poki\./i.test(location.hostname)) return;
+    try{
+      await Promise.race([
+        new Promise((res,rej)=>{ const s=document.createElement('script');
+          s.src='https://game-cdn.poki.com/scripts/v2/poki-sdk.js';
+          s.onload=res; s.onerror=rej; document.head.appendChild(s); }),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('poki sdk load timeout')),3000))
+      ]);
+      this.sdk = window.PokiSDK || null;
+      if(!this.sdk) return;
+      await Promise.race([ this.sdk.init(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('poki init timeout')),3000)) ]);
+      this.ready=true;
+    }catch(e){ /* standalone-safe: game runs without SDK */ }
+  },
   loadingFinished(){ try{ this.sdk && this.sdk.gameLoadingFinished(); }catch(e){} },
   gameplayStart(){ try{ this.sdk && this.sdk.gameplayStart(); }catch(e){} },
   gameplayStop(){ try{ this.sdk && this.sdk.gameplayStop(); }catch(e){} },
@@ -2199,13 +2218,18 @@ function bindUI(){
 (async function boot(){
   const bar=$('loadbar'), msg=$('loadmsg');
   const step=(p,m)=>{ bar.style.width=p+'%'; msg.textContent=m; };
-  step(15,'Connecting to Poki…'); await Poki.init();
-  step(40,'Building the highway…'); init();
-  step(75,'Painting dhabas & toll plazas…');
-  await new Promise(r=>setTimeout(r,350));
-  step(100,'Ready! Horn OK Please 📯');
-  updateCoins(); updateDailyBtn(); G.state='menu'; $('topbar').classList.add('on'); applyZone(zoneAt(0),false);
-  show('menu'); Poki.loadingFinished();
+  try{
+    step(15,'Warming up the engine…'); await Poki.init();
+    step(40,'Building the highway…'); init();
+    step(75,'Painting dhabas & toll plazas…');
+    await new Promise(r=>setTimeout(r,350));
+    step(100,'Ready! Horn OK Please 📯');
+    updateCoins(); updateDailyBtn(); G.state='menu'; $('topbar').classList.add('on'); applyZone(zoneAt(0),false);
+    show('menu'); Poki.loadingFinished();
+  }catch(e){
+    console.error('Boot failed',e);
+    msg.innerHTML='Game load nahi hua 😔<br><button class="btn primary" style="margin-top:14px" onclick="location.reload()">↻ Dobara try karo</button>';
+  }
 })();
 
 /* Test hooks (used by automated smoke tests; harmless in production) */
