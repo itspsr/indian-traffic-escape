@@ -10,7 +10,7 @@
      Loading/initialising it top-level on GitHub Pages hangs boot forever. -->
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;user-select:none}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;background:#0b1020;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;user-select:none}
 #game{position:fixed;inset:0}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:12;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,10,.55) 100%)}
 #grade{position:fixed;inset:0;pointer-events:none;z-index:12;mix-blend-mode:overlay;opacity:.55;background:linear-gradient(180deg,rgba(255,150,70,.20),rgba(20,40,90,.16) 62%,rgba(0,0,20,.28))}
@@ -34,7 +34,7 @@ body[data-grade="cool"] #game canvas{filter:hue-rotate(-9deg) saturate(.96) cont
 #fpsChip{position:absolute;left:16px;top:218px;font-size:11px;background:rgba(8,12,30,.6);padding:4px 9px;border-radius:99px}
 #fx::after{content:'';position:absolute;inset:-10%;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 6deg,rgba(255,255,255,.05) 6deg 6.6deg,transparent 6.6deg 13deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 55%,#000 92%);mask-image:radial-gradient(ellipse at center,transparent 55%,#000 92%)}
 canvas{display:block}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;z-index:20;padding:16px;overflow-y:auto}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;-webkit-overflow-scrolling:touch;z-index:20;padding:16px;overflow-y:auto}
 .screen.on{display:flex}
 #loading{background:linear-gradient(180deg,#1a2a6c,#b21f1f 70%,#fdbb2d)}
 #loading h1{font-size:clamp(28px,6vw,54px);text-align:center;text-shadow:0 4px 18px rgba(0,0,0,.5);letter-spacing:1px}
@@ -47,7 +47,7 @@ canvas{display:block}
 .logo h1{font-size:clamp(30px,7vw,64px);line-height:1.02;text-shadow:0 5px 22px rgba(0,0,0,.65)}
 .logo h1 .o{color:#ff9933}.logo h1 .g{color:#2ee06f}
 .logo p{opacity:.92;font-size:clamp(12px,2.2vw,17px);margin-top:6px;text-shadow:0 2px 8px #000}
-.panel{background:rgba(10,14,34,.88);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;width:min(560px,94vw);backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.panel{background:rgba(10,14,34,.88);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px;width:min(560px,94vw);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .panel h2{text-align:center;margin-bottom:12px;font-size:22px}
 .btn{display:block;width:100%;padding:13px 16px;margin:8px 0;border:0;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(180deg,#2b3a67,#1b2547);transition:transform .08s,filter .15s;text-align:center}
 .btn:hover{filter:brightness(1.25)}.btn:active{transform:scale(.98)}
@@ -88,7 +88,7 @@ body.touch .touch{display:block}
 @media (orientation:portrait) and (max-width:760px){body.playing #rotate{display:flex}}
 .vehgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:46vh;overflow-y:auto;padding-right:4px}
 .statbar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:2px 0 5px}.statbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff8a1e,#ffd60a)}
-#levelHud{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(440px,86vw);background:rgba(10,14,24,.72);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 14px;text-align:center;backdrop-filter:blur(6px)}
+#levelHud{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(440px,86vw);background:rgba(10,14,24,.72);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 14px;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #levelHud b{font-size:17px}#levelBarWrap{height:9px;background:rgba(255,255,255,.16);border-radius:5px;margin-top:5px;overflow:hidden}#levelBar{height:100%;width:0;background:linear-gradient(90deg,#2ee06f,#ffd60a,#ff8a1e);transition:width .3s}
 #nosWrap{position:absolute;right:16px;bottom:150px;width:130px;background:rgba(10,14,24,.72);border:1px solid rgba(84,224,255,.5);border-radius:12px;padding:7px 10px;text-align:center}
 #nosBarWrap{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-top:4px}#nosBar{height:100%;width:50%;background:linear-gradient(90deg,#1d7fe0,#54e0ff,#bffcff)}
@@ -117,6 +117,10 @@ select,input[type=range]{accent-color:#ff8a1e}
 .ach.locked{opacity:.5}
 @media(max-height:620px){.logo h1{font-size:30px}.logo p{display:none}.btn{padding:9px 12px;font-size:15px}.btn.primary{padding:11px}.panel{padding:12px}}
 @media(max-width:560px){.modes{grid-template-columns:1fr}#minimap{display:none}#speedo{width:96px;height:96px}#speed{font-size:30px}}
+#errOverlay{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(180deg,#1a2a6c,#0b1020)}
+#errOverlay.on{display:flex}#errOverlay h2{font-size:26px;margin-bottom:10px}
+#errReason{max-width:520px;font-size:14px;opacity:.92;line-height:1.55;word-break:break-word}
+#errOverlay .btn{width:min(320px,86vw);margin-top:16px}
 </style>
 <!-- No importmap: older iOS Safari (<16.4) does not support it. Relative imports only. -->
 </head>
@@ -156,6 +160,7 @@ select,input[type=range]{accent-color:#ff8a1e}
       <button class="btn small" id="howBtn">❓ How to Play</button>
       <button class="btn small" id="achBtn">🏅 Achievements</button>
       <button class="btn small" id="dailyBtn">🎁 Daily Reward</button>
+      <button class="btn small" id="fsBtn" style="display:none">⛶ Fullscreen</button>
     </div>
     <div class="small-note">WASD / Arrows drive • <b>Shift/N = NOS 🔥</b> • Space handbrake • C camera • H horn • P pause<br>Best distance: <b id="bestDist">0</b> m • Highest level: <b id="bestLevel">1</b></div>
   </div>
@@ -237,8 +242,40 @@ select,input[type=range]{accent-color:#ff8a1e}
   <button class="tbtn wide" id="tHand">DRIFT</button><button class="tbtn wide" id="tNos" style="background:rgba(29,127,224,.75)">🔥 NOS</button>
 </div>
 <div id="zoneBanner"><div class="zname"></div><div class="zsub"></div></div>
+<div id="errOverlay"><div style="font-size:52px">🛠️</div><h2>Game load nahi hua</h2>
+<div id="errReason">Loading me dikkat aayi.</div>
+<button class="btn primary" onclick="location.reload()">↻ Dobara try karo</button>
+<div class="small-note">Safari/Opera/Firefox me atke to: page refresh karo, private/incognito mode band karo,<br>aur browser update karke kholo. Chrome me bhi try kar sakte ho.</div></div>
 <div id="rotate"><div style="font-size:54px">📱↻</div><h2>Rotate your phone</h2><p>Indian Traffic Escape plays best in landscape.</p></div>
 
+<script>
+/* Boot watchdog: plain script so it still runs if the ES module or its
+   imports fail (old Safari/Opera/Firefox) — never leave a stuck loader. */
+(function(){
+  var errs=[];
+  window.__ITE_ERRORS__=errs;
+  window.__ITE_SHOW_ERROR__=function(reason){
+    var o=document.getElementById('errOverlay'),r=document.getElementById('errReason');
+    if(!o)return; if(r&&reason)r.textContent=reason;
+    o.classList.add('on');
+    var l=document.getElementById('loading'); if(l)l.classList.remove('on');
+  };
+  window.addEventListener('error',function(e){
+    var m=(e&&e.message)||(e&&e.target&&(e.target.src||e.target.href))||'unknown error';
+    errs.push(String(m));
+    if(!window.__ITE_BOOTED__)window.__ITE_SHOW_ERROR__('Error: '+m);
+  },true);
+  window.addEventListener('unhandledrejection',function(e){
+    var m=(e&&e.reason&&(e.reason.message||e.reason))||'promise rejected';
+    errs.push(String(m));
+    if(!window.__ITE_BOOTED__)window.__ITE_SHOW_ERROR__('Error: '+m);
+  });
+  setTimeout(function(){
+    if(!window.__ITE_BOOTED__)
+      window.__ITE_SHOW_ERROR__('Game load hone me zyada time lag raha hai.'+(errs.length?' Wajah: '+errs[errs.length-1]:' Internet slow ho sakta hai, ya browser purana hai.'));
+  },25000);
+})();
+</script>
 <script type="module">
 import * as THREE from './lib/three.module.min.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
@@ -334,8 +371,10 @@ const DEF_SAVE = {coins:800, owned:['hatch'], vehicle:'hatch', paint:0, paintsOw
   bestRun:0, nearTotal:0, escapes3:0, distTotal:0, ttBest:0, missionsDone:[], dailyDay:'', dailyDone:false, achievements:[], dailyRewardDay:'', dailyStreak:0, cowsMoved:0, breakers:0, pedsSaved:0, nosCount:0, crashes:0,
   settings:{quality:'med', tod:'sunset', weather:'clear', sound:true, music:true, grade:'cinematic', hdriSky:false, zone:'auto'}};
 let save = loadSave();
-function loadSave(){ try{ const s=JSON.parse(localStorage.getItem('ite2_save')); if(s&&s.coins!==undefined) return Object.assign(JSON.parse(JSON.stringify(DEF_SAVE)),s,{settings:Object.assign({},DEF_SAVE.settings,s.settings||{}),upg:Object.assign({},DEF_SAVE.upg,s.upg||{})}); }catch(e){} return JSON.parse(JSON.stringify(DEF_SAVE)); }
-function persist(){ try{ localStorage.setItem('ite2_save', JSON.stringify(save)); }catch(e){} updateCoins(); }
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function loadSave(){ try{ const s=JSON.parse(lsGet('ite2_save')); if(s&&s.coins!==undefined) return Object.assign(JSON.parse(JSON.stringify(DEF_SAVE)),s,{settings:Object.assign({},DEF_SAVE.settings,s.settings||{}),upg:Object.assign({},DEF_SAVE.upg,s.upg||{})}); }catch(e){} return JSON.parse(JSON.stringify(DEF_SAVE)); }
+function persist(){ lsSet('ite2_save', JSON.stringify(save)); updateCoins(); }
 function veh(){ return VEHICLES.find(v=>v.id===save.vehicle)||VEHICLES[0]; }
 function stats(){ const v=veh(),u=save.upg; return {top:v.top*(1+u.engine*0.07), accel:v.accel*(1+u.engine*0.13),
   brake:v.brake*(1+u.brake*0.15), grip:v.grip*(1+u.handling*0.11+u.tires*0.07),
@@ -345,7 +384,7 @@ function upgCost(lvl){ return Math.round(300*Math.pow(lvl+1,1.55)/10)*10; }
 /* ============ Audio (WebAudio, no assets) ============ */
 const AudioSys = {
   ctx:null, engineOsc:null, engineGain:null, master:null, ducked:false, windGain:null, sirenOsc:null, sirenGain:null, lastGear:0,
-  init(){ if(this.ctx) return; try{
+  init(){ if(this.ctx){ if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{}); return; } try{
     this.ctx = new (window.AudioContext||window.webkitAudioContext)();
     this.master = this.ctx.createGain(); this.master.gain.value = save.settings.sound?0.9:0; this.master.connect(this.ctx.destination);
     this.engineOsc = this.ctx.createOscillator(); this.engineOsc.type='sawtooth'; this.engineOsc.frequency.value=60;
@@ -567,7 +606,7 @@ let glbSport=null, glbSportLoading=false;
 function loadGLBModels(){
   if(glbSport||glbSportLoading) return; glbSportLoading=true;
   try{
-    const draco=new DRACOLoader(); draco.setDecoderPath('./lib/draco/');
+    const draco=new DRACOLoader(); draco.setDecoderPath('./lib/draco/'); if(typeof WebAssembly==='undefined')draco.setDecoderConfig({type:'js'});
     const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
     loader.load('./models/sport.glb',gltf=>{
       glbSport=gltf.scene;
@@ -1274,7 +1313,14 @@ function updateParticles(dt){
 
 /* ============ Init ============ */
 function init(){
-  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  { const tc=document.createElement('canvas');
+    const gl=tc.getContext('webgl2')||tc.getContext('webgl')||tc.getContext('experimental-webgl');
+    if(!gl) throw new Error('WebGL band hai is browser me. Browser settings me hardware acceleration / WebGL on karo, ya Chrome try karo.'); }
+  try{ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
+  catch(e1){ try{ renderer=new THREE.WebGLRenderer({antialias:true}); }
+    catch(e2){ renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'}); } }
+  renderer.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault();
+    if(window.__ITE_SHOW_ERROR__)window.__ITE_SHOW_ERROR__('Graphics context kho gaya (browser ne GPU reset kiya). Dobara try karo.'); });
   renderer.setSize(innerWidth,innerHeight);
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
@@ -1310,8 +1356,7 @@ function init(){
     stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.7,sizeAttenuation:false,
       transparent:true,opacity:0,fog:false,depthWrite:false})); scene.add(stars); }
   // HDRI lighting: equirect canvas sky (HDR-like sun blob) -> PMREM environment
-  pmremGen=new THREE.PMREMGenerator(renderer);
-  updateHDRI(true);
+  try{ pmremGen=new THREE.PMREMGenerator(renderer); updateHDRI(true); }catch(e){ pmremGen=null; }
   // planar reflection: wet-road mirror (High/Ultra + rain/night only, 512px)
   try{
     const reflShader={ uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},opacity:{value:0.42}},
@@ -1389,7 +1434,10 @@ function init(){
     sprayPts=new THREE.Points(sg2,new THREE.PointsMaterial({color:0xcfe2ff,size:0.16,transparent:true,opacity:0.55,depthWrite:false}));
     sprayPts.visible=false; scene.add(sprayPts); }
   applyQuality(); applyWeather(); applyGrade(); bindUI(); loadGLBModels();
-  addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+  const onResize=()=>{ const w=innerWidth,h=innerHeight; if(!w||!h)return;
+    camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); };
+  addEventListener('resize',onResize); addEventListener('orientationchange',()=>setTimeout(onResize,250));
+  if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
   if('ontouchstart' in window) document.body.classList.add('touch');
   animate();
 }
@@ -2155,6 +2203,12 @@ function bindUI(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startRun(b.dataset.mode));
   $('garageBtn').onclick=()=>{ G.state='garage'; refreshGarage(); show('garage'); AudioSys.init(); AudioSys.startMusic(); };
   $('achBtn').onclick=()=>{ G.state='achievements'; refreshAchievements(); show('achievements'); };
+  { const fsBtn=$('fsBtn'), el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req){ fsBtn.style.display=''; fsBtn.onclick=()=>{ try{
+      if(document.fullscreenElement||document.webkitFullscreenElement)
+        (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      else req.call(el); }catch(e){} }; } }
   $('dailyBtn').onclick=()=>{ AudioSys.init(); claimDailyReward(); };
   $('missionsBtn').onclick=()=>{ G.state='missions'; refreshMissions(); show('missions'); };
   $('settingsBtn').onclick=()=>{ G.state='settings'; show('settings'); };
@@ -2177,7 +2231,7 @@ function bindUI(){
     const ok=await Poki.rewardedBreak();
     if(ok&&G._lastReward>0){ save.coins+=G._lastReward; persist(); toast(`🎁 Doubled +${G._lastReward} 🪙`); G._lastReward=0; }
     else { toast(Poki.sdk?'Ad not completed — no reward':'🎁 Rewarded ads run on Poki'); e.target.disabled=false; } };
-  if(!localStorage.getItem('ite2_save')){ save.settings.quality=suggestedQuality(); }
+  if(!lsGet('ite2_save')){ save.settings.quality=suggestedQuality(); }
   $('qSel').value=save.settings.quality; $('todSel').value=save.settings.tod; $('wxSel').value=save.settings.weather;
   $('sndChk').checked=save.settings.sound; $('musChk').checked=save.settings.music;
   $('gradeSel').value=save.settings.grade||'cinematic'; $('hdriChk').checked=!!save.settings.hdriSky; applyGrade();
@@ -2206,11 +2260,14 @@ function bindUI(){
   const bindTouch=(id,key)=>{ const el=$(id);
     const on=e=>{ e.preventDefault(); keys[key]=true; AudioSys.init(); };
     const off=e=>{ e.preventDefault(); keys[key]=false; };
-    el.addEventListener('touchstart',on,{passive:false}); el.addEventListener('touchend',off); el.addEventListener('touchcancel',off);
-    el.addEventListener('mousedown',on); el.addEventListener('mouseup',off); el.addEventListener('mouseleave',off); };
+    if(window.PointerEvent){ el.addEventListener('pointerdown',e=>{ try{el.setPointerCapture(e.pointerId)}catch(_){} on(e); });
+      el.addEventListener('pointerup',off); el.addEventListener('pointercancel',off); }
+    else { el.addEventListener('touchstart',on,{passive:false}); el.addEventListener('touchend',off); el.addEventListener('touchcancel',off);
+      el.addEventListener('mousedown',on); el.addEventListener('mouseup',off); el.addEventListener('mouseleave',off); } };
   bindTouch('tNos','nos'); bindTouch('tGas','gas'); bindTouch('tBrake','brake'); bindTouch('tLeft','left'); bindTouch('tRight','right'); bindTouch('tHand','hand');
   $('tCam').onclick=()=>{ G.camMode=(G.camMode+1)%5; };
   $('tHorn').onclick=()=>{ AudioSys.init(); AudioSys.horn(); };
+  ['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,()=>AudioSys.init(),{once:true,passive:true}));
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&G.state==='playing')pauseGame(true); });
 }
 
@@ -2225,10 +2282,11 @@ function bindUI(){
     await new Promise(r=>setTimeout(r,350));
     step(100,'Ready! Horn OK Please 📯');
     updateCoins(); updateDailyBtn(); G.state='menu'; $('topbar').classList.add('on'); applyZone(zoneAt(0),false);
-    show('menu'); Poki.loadingFinished();
+    window.__ITE_BOOTED__=true; document.getElementById('errOverlay').classList.remove('on'); show('menu'); Poki.loadingFinished();
   }catch(e){
     console.error('Boot failed',e);
-    msg.innerHTML='Game load nahi hua 😔<br><button class="btn primary" style="margin-top:14px" onclick="location.reload()">↻ Dobara try karo</button>';
+if(window.__ITE_SHOW_ERROR__)window.__ITE_SHOW_ERROR__('Error: '+((e&&e.message)||e));
+    else msg.textContent='Game load nahi hua: '+((e&&e.message)||e);
   }
 })();
 
