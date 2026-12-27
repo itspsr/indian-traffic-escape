@@ -83,7 +83,8 @@ body.booting #menu .btn{opacity:.55}
 .dbar{height:10px;background:rgba(0,0,0,.5);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
 #dfill{height:100%;width:100%;background:linear-gradient(90deg,#2ee06f,#ffd60a,#ff3b30)}
 #minimap{position:absolute;left:16px;top:58px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,30,.6)}
-#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(20px,4.5vw,34px);font-weight:800;text-shadow:0 3px 12px #000;opacity:0;transition:opacity .25s;text-align:center;pointer-events:none}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(20px,4.5vw,34px);font-weight:800;text-shadow:0 3px 12px #000;opacity:0;transition:opacity .35s;text-align:center;pointer-events:none;width:min(92vw,720px)}
+#objective{transition:opacity .5s}
 #combo{position:absolute;right:18px;top:110px;font-weight:800;color:#ffd60a;text-shadow:0 2px 8px #000;font-size:18px;text-align:right}
 /* Touch-first driving: NO visible driving buttons — full-screen gestures */
 #gestureLayer{position:fixed;inset:0;z-index:15;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -95,7 +96,7 @@ body.playing #gestureLayer{display:block}
 #steerGlowL{left:0;background:linear-gradient(90deg,rgba(255,138,30,.42),transparent)}
 #steerGlowR{right:0;background:linear-gradient(270deg,rgba(46,224,111,.42),transparent)}
 .steerGlow.on{opacity:1}
-#gestureHints{position:fixed;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .45s;padding:18px}
+#gestureHints{position:fixed;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s;padding:18px}
 #gestureHints.on{opacity:1}
 #gestureHints .hintCard{background:rgba(6,10,28,.62);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:18px 20px;width:min(620px,94vw);text-align:center;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);box-shadow:0 18px 55px rgba(0,0,0,.45)}
 #gestureHints h3{font-size:clamp(19px,4vw,27px);margin-bottom:12px}
@@ -109,7 +110,14 @@ body.playing #gestureLayer{display:block}
 .statbar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:2px 0 5px}.statbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff8a1e,#ffd60a)}
 #levelHud{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(440px,86vw);background:rgba(10,14,24,.72);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 14px;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #levelHud b{font-size:17px}#levelBarWrap{height:9px;background:rgba(255,255,255,.16);border-radius:5px;margin-top:5px;overflow:hidden}#levelBar{height:100%;width:0;background:linear-gradient(90deg,#2ee06f,#ffd60a,#ff8a1e);transition:width .3s}
-#nosWrap{position:absolute;right:16px;bottom:150px;width:130px;background:rgba(10,14,24,.72);border:1px solid rgba(84,224,255,.5);border-radius:12px;padding:7px 10px;text-align:center}
+#nosWrap{display:none}
+#nosBtn{position:fixed;right:18px;bottom:150px;z-index:19;width:88px;height:88px;border-radius:50%;border:3px solid rgba(84,224,255,.85);background:radial-gradient(circle at 35% 30%,rgba(84,224,255,.55),rgba(8,30,60,.88) 68%);color:#fff;font-weight:900;font-size:17px;line-height:1.05;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;-webkit-user-select:none;user-select:none;box-shadow:0 8px 26px rgba(0,0,0,.5),inset 0 0 18px rgba(84,224,255,.35);cursor:pointer}
+body.playing #nosBtn{display:flex}
+#nosBtn .flame{font-size:26px;line-height:1}
+#nosBtn:active,#nosBtn.boost{transform:scale(.94);box-shadow:0 0 30px #54e0ff,inset 0 0 24px rgba(84,224,255,.8)}
+#nosBtn.empty{opacity:.45;filter:grayscale(.6)}
+#nosBtn #nosBarWrap{width:58px;height:7px;margin-top:1px}
+@media(max-width:560px){#nosBtn{width:80px;height:80px;right:14px;bottom:132px}}
 #nosBarWrap{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-top:4px}#nosBar{height:100%;width:50%;background:linear-gradient(90deg,#1d7fe0,#54e0ff,#bffcff)}
 #nosWrap.boost{box-shadow:0 0 22px #54e0ff}
 .veh{border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:14px;min-height:118px;cursor:pointer;background:rgba(255,255,255,.05);touch-action:pan-y}
@@ -182,7 +190,7 @@ select,input[type=range]{accent-color:#ff8a1e;min-height:46px;font-size:16px;max
       <button class="btn small" id="dailyBtn">🎁 Daily Reward</button>
       <button class="btn small" id="fsBtn" style="display:none">⛶ Fullscreen</button>
     </div>
-    <div class="small-note">📱 Touch: left/right half hold = steer • swipe ↑ gas • swipe ↓ brake • double-tap NOS 🔥 • two-finger tap horn 📯<br>⌨ WASD / Arrows • Shift/N NOS • Space handbrake • C camera • H horn • P pause<br>Best distance: <b id="bestDist">0</b> m • Highest level: <b id="bestLevel">1</b></div>
+    <div class="small-note">📱 Touch hold = auto-accelerate • left touch = left, right touch = right • swipe ↓ brake • NOS button hold 🔥 (auto-refill) • two-finger tap horn 📯<br>⌨ WASD / Arrows • Shift/N NOS • Space handbrake • C camera • H horn • P pause<br>Best distance: <b id="bestDist">0</b> m • Highest level: <b id="bestLevel">1</b></div>
   </div>
 </div>
 
@@ -215,6 +223,9 @@ select,input[type=range]{accent-color:#ff8a1e;min-height:46px;font-size:16px;max
   <div class="setrow"><span>Weather</span><select id="wxSel"><option value="clear">Clear</option><option value="rain">Rain</option><option value="fog">Fog</option></select></div>
   <div class="setrow"><span>Sound</span><input type="checkbox" id="sndChk" checked></div>
   <div class="setrow"><span>Music</span><input type="checkbox" id="musChk" checked></div>
+  <div class="setrow"><span>🔊 Master volume</span><input type="range" id="volMaster" min="0" max="100" value="80"></div>
+  <div class="setrow"><span>🎵 Music volume</span><input type="range" id="volMusic" min="0" max="100" value="55"></div>
+  <div class="setrow"><span>💥 SFX volume</span><input type="range" id="volSfx" min="0" max="100" value="85"></div>
   <button class="btn" data-back>← Back</button>
 </div></div>
 
@@ -222,13 +233,12 @@ select,input[type=range]{accent-color:#ff8a1e;min-height:46px;font-size:16px;max
   <h2>❓ How to Play</h2>
   <p style="line-height:1.65;font-size:15px">🚗 <b>Drive:</b> W/↑ accelerate, S/↓ brake &amp; reverse, A D / ← → steer.<br>
   🛑 <b>Space</b> handbrake drift • <b>C</b> camera • <b>H</b> horn • <b>P</b> pause.<br>
-  📱 <b>Touch (no buttons!):</b> screen ke <b>left half hold</b> = left steer, <b>right half hold</b> = right steer.<br>
-  ⬆ <b>Swipe up + hold</b> = gas &nbsp;•&nbsp; ⬇ <b>Swipe down + hold</b> = brake/reverse.<br>
-  👆👆 <b>Double-tap</b> = NOS 🔥 &nbsp;•&nbsp; ✌ <b>Two-finger tap</b> = horn 📯 &nbsp;•&nbsp; 🤟 Three-finger tap = camera.<br>
-  ⏸ Upar chhota pause icon hi ekmatra driving button hai. Menu/Garage swipe-scroll, bade tap targets.<br>
+  📱 <b>Touch:</b> screen <b>hold karte hi auto-accelerate</b> start. <b>Left touch</b> = left, <b>right touch</b> = right, beech me hold = seedha. Chhodo to gaadi dheere coast/brake karegi.<br>
+  ⬇ <b>Swipe down + hold</b> = brake/reverse &nbsp;•&nbsp; 🔥 <b>NOS button hold</b> = boost (meter time + near-miss se auto-refill).<br>
+  ✌ <b>Two-finger tap</b> = horn 📯 &nbsp;•&nbsp; 🤟 Three-finger tap = camera. Sirf NOS + pause button dikhte hain.<br>
   💨 Pass traffic <b>close &amp; fast</b> for near-miss coins and combo.<br>
   🚓 Speeding, crashes and near misses raise your <b>wanted stars</b> — police will chase and set roadblocks. Lose them by driving clean and far.<br>
-  🏆 <b>Levels:</b> unlimited — target distance + near misses paar karo, har level hard.<br>🔥 <b>NOS:</b> Shift / N dabao, near-miss se meter refill.<br>🪙 Earn coins, 23 desi cars, paint &amp; upgrades in Shop/Garage.<br>
+  🏆 <b>Levels:</b> unlimited — target distance + near misses paar karo, har level hard.<br>🔥 <b>NOS:</b> NOS button / Shift / N hold karo, meter time ke saath + near-miss se auto-refill hota hai.<br>🪙 Earn coins, 23 desi cars, paint &amp; upgrades in Shop/Garage.<br>
   ⏱ Time Trial: pass glowing checkpoints before time runs out.</p>
   <button class="btn" data-back>← Back</button>
 </div></div>
@@ -251,25 +261,23 @@ select,input[type=range]{accent-color:#ff8a1e;min-height:46px;font-size:16px;max
   <canvas id="minimap" width="110" height="150"></canvas>
   <div id="objective"></div><div id="wanted"></div><div id="toast"></div><div id="combo"></div>
   <div id="levelHud" style="display:none"><b id="levelTitle">LEVEL 1</b><div id="levelSub"></div><div id="levelBarWrap"><div id="levelBar"></div></div></div>
-  <div id="nosWrap"><b>🔥 NOS</b><div id="nosBarWrap"><div id="nosBar"></div></div></div>
   <div id="damage"><div class="lbl">🚗 CONDITION</div><div class="dbar"><div id="dfill"></div></div></div>
   <div id="fpsChip">FPS —</div><div id="speedo"><div id="speed">0</div><small>km/h</small><div id="rpmWrap"><div id="rpmFill"></div></div><div><span id="gear">N</span> <small>RPM</small></div></div>
 </div>
 
-<div id="gestureLayer" aria-label="Touch driving area: hold left or right half to steer, swipe up for gas, swipe down for brake, double tap for NOS, two finger tap for horn"></div>
+<div id="gestureLayer" aria-label="Touch driving area: hold anywhere to auto-accelerate, left touch steers left, right touch steers right, swipe down to brake, two finger tap for horn"></div>
+<button id="nosBtn" aria-label="Hold for NOS boost"><span class="flame">🔥</span><span>NOS</span><span id="nosBarWrap"><span id="nosBar" style="display:block"></span></span></button>
 <div class="steerGlow" id="steerGlowL"></div><div class="steerGlow" id="steerGlowR"></div>
 <div id="rippleLayer"></div>
 <div id="gestureHints"><div class="hintCard">
-  <h3>👆 Touch se chalao — button nahi!</h3>
+  <h3>👆 Touch hold = gaadi chalegi!</h3>
   <div class="hintGrid">
-    <div><b>◀</b>Left half<br><strong>hold = steer</strong></div>
-    <div><b>▶</b>Right half<br><strong>hold = steer</strong></div>
-    <div><b>⬆</b>Swipe up + hold<br><strong>GAS</strong></div>
-    <div><b>⬇</b>Swipe down + hold<br><strong>BRAKE</strong></div>
-    <div><b>👆👆</b>Double-tap<br><strong>NOS 🔥</strong></div>
-    <div><b>✌</b>Two-finger tap<br><strong>HORN 📯</strong></div>
+    <div><b>◀</b>Left touch<br><strong>left jayegi</strong></div>
+    <div><b>▶</b>Right touch<br><strong>right jayegi</strong></div>
+    <div><b>👆</b>Hold anywhere<br><strong>AUTO-GAS</strong></div>
+    <div><b>🔥</b>NOS button hold<br><strong>BOOST</strong></div>
   </div>
-  <div class="hintFoot">⏸ Sirf upar wala chhota pause icon button hai • 🤟 Three-finger tap = camera</div>
+  <div class="hintFoot">Chhodo = dheere brake • swipe ↓ = brake • ✌ two-finger = horn</div>
 </div></div>
 <div id="zoneBanner"><div class="zname"></div><div class="zsub"></div></div>
 <div id="errOverlay"><div style="font-size:52px">🛠️</div><h2>Game load nahi hua</h2>
@@ -427,7 +435,7 @@ const ACHIEVEMENTS=[
 ];
 const DEF_SAVE = {coins:800, owned:['hatch'], vehicle:'hatch', paint:0, paintsOwned:[0,1,2], finish:'gloss', finishesOwned:['gloss'], level:1, highestLevel:1, upg:{engine:0,brake:0,handling:0,nos:0,tires:0,armor:0},
   bestRun:0, nearTotal:0, escapes3:0, distTotal:0, ttBest:0, missionsDone:[], dailyDay:'', dailyDone:false, achievements:[], dailyRewardDay:'', dailyStreak:0, cowsMoved:0, breakers:0, pedsSaved:0, nosCount:0, crashes:0,
-  settings:{quality:'med', tod:'sunset', weather:'clear', sound:true, music:true, grade:'cinematic', hdriSky:false, zone:'auto'}};
+  settings:{quality:'med', tod:'sunset', weather:'clear', sound:true, music:true, volMaster:0.8, volMusic:0.55, volSfx:0.85, grade:'cinematic', hdriSky:false, zone:'auto'}};
 let save = loadSave();
 if(SAFE){ save.settings.quality='low'; save.settings.hdriSky=false; } // ultra-safe mobile default
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -442,89 +450,101 @@ function upgCost(lvl){ return Math.round(300*Math.pow(lvl+1,1.55)/10)*10; }
 
 /* ============ Audio (WebAudio, no assets) ============ */
 const AudioSys = {
-  ctx:null, engineOsc:null, engineGain:null, master:null, ducked:false, windGain:null, sirenOsc:null, sirenGain:null, lastGear:0,
+  ctx:null, engineOsc:null, engineGain:null, master:null, sfxBus:null, musicBus:null, comp:null, ducked:false, windGain:null, sirenOsc:null, sirenGain:null, lastGear:0,
   init(){ if(this.ctx){ if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{}); return; } try{
     this.ctx = new (window.AudioContext||window.webkitAudioContext)();
-    this.master = this.ctx.createGain(); this.master.gain.value = save.settings.sound?0.9:0; this.master.connect(this.ctx.destination);
+    // Balanced chain: SFX/music buses -> master -> compressor (no clipping) -> out
+    this.comp=this.ctx.createDynamicsCompressor();
+    this.comp.threshold.value=-18; this.comp.knee.value=24; this.comp.ratio.value=8;
+    this.comp.attack.value=0.004; this.comp.release.value=0.18; this.comp.connect(this.ctx.destination);
+    this.master=this.ctx.createGain(); this.master.connect(this.comp);
+    this.sfxBus=this.ctx.createGain(); this.sfxBus.connect(this.master);
+    this.musicBus=this.ctx.createGain(); this.musicBus.connect(this.master);
+    this.applyVolumes();
     this.engineOsc = this.ctx.createOscillator(); this.engineOsc.type='sawtooth'; this.engineOsc.frequency.value=60;
     const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=700;
     this.engineGain=this.ctx.createGain(); this.engineGain.gain.value=0;
-    this.engineOsc.connect(f); f.connect(this.engineGain); this.engineGain.connect(this.master); this.engineOsc.start();
+    this.engineOsc.connect(f); f.connect(this.engineGain); this.engineGain.connect(this.sfxBus); this.engineOsc.start();
     const wlen=this.ctx.sampleRate*2,wbuf=this.ctx.createBuffer(1,wlen,this.ctx.sampleRate),wd=wbuf.getChannelData(0);
     for(let i=0;i<wlen;i++)wd[i]=Math.random()*2-1;
     const wsrc=this.ctx.createBufferSource(); wsrc.buffer=wbuf; wsrc.loop=true;
     const wf=this.ctx.createBiquadFilter(); wf.type='bandpass'; wf.frequency.value=650;
     this.windGain=this.ctx.createGain(); this.windGain.gain.value=0;
-    wsrc.connect(wf); wf.connect(this.windGain); this.windGain.connect(this.master); wsrc.start();
+    wsrc.connect(wf); wf.connect(this.windGain); this.windGain.connect(this.sfxBus); wsrc.start();
     this.sirenOsc=this.ctx.createOscillator(); this.sirenOsc.type='sine'; this.sirenOsc.frequency.value=760;
     this.sirenGain=this.ctx.createGain(); this.sirenGain.gain.value=0;
-    this.sirenOsc.connect(this.sirenGain); this.sirenGain.connect(this.master); this.sirenOsc.start();
+    this.sirenOsc.connect(this.sirenGain); this.sirenGain.connect(this.sfxBus); this.sirenOsc.start();
   }catch(e){} },
-  duck(on){ this.ducked=on; if(this.master) this.master.gain.value = on?0:(save.settings.sound?0.9:0); },
+  applyVolumes(){ const st=save.settings, t=this.ctx?this.ctx.currentTime:0;
+    const set=(node,v)=>{ if(!node)return; if(this.ctx)node.gain.setTargetAtTime(v,t,0.03); else node.gain.value=v; };
+    set(this.master,(this.ducked||!st.sound)?0:clamp(st.volMaster??0.8,0,1)*0.9);
+    set(this.sfxBus,clamp(st.volSfx??0.85,0,1));
+    set(this.musicBus,clamp(st.volMusic??0.55,0,1)*0.8); },
+  duck(on){ this.ducked=on; this.applyVolumes(); },
   setEngine(speedRatio, on, rpmRatio=0, gear=0){ if(!this.ctx) return; const t=this.ctx.currentTime;
     this.engineOsc.frequency.setTargetAtTime(52+rpmRatio*310, t, .05);
-    this.engineGain.gain.setTargetAtTime(on?0.045+rpmRatio*0.065:0, t, .08);
-    if(this.windGain)this.windGain.gain.setTargetAtTime(on?speedRatio*speedRatio*0.075:0,t,.15);
+    this.engineGain.gain.setTargetAtTime(on?0.028+rpmRatio*0.042:0, t, .08);
+    if(this.windGain)this.windGain.gain.setTargetAtTime(on?speedRatio*speedRatio*0.045:0,t,.15);
     if(gear!==this.lastGear&&gear>0&&this.lastGear>0&&on)this.beep(180,.07,'sawtooth',.035);
     this.lastGear=gear; },
   setSiren(on,near=0){ if(!this.ctx||!this.sirenGain)return; const t=this.ctx.currentTime;
     this.sirenOsc.frequency.setTargetAtTime(720+Math.sin(t*7)*190,t,.03);
-    this.sirenGain.gain.setTargetAtTime(on&&save.settings.sound?0.012+near*0.03:0,t,.12); },
-  beep(freq,dur,type='square',vol=0.12){ if(!this.ctx||!save.settings.sound) return; const t=this.ctx.currentTime;
+    this.sirenGain.gain.setTargetAtTime(on&&save.settings.sound?0.008+near*0.02:0,t,.12); },
+  beep(freq,dur,type='square',vol=0.08){ if(!this.ctx||!save.settings.sound) return; const t=this.ctx.currentTime;
     const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.value=freq;
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur); },
-  tone(freqA,freqB,dur,type='sine',vol=0.14,delay=0){ if(!this.ctx||!save.settings.sound)return;
+    o.connect(g); g.connect(this.sfxBus||this.master); o.start(t); o.stop(t+dur); },
+  tone(freqA,freqB,dur,type='sine',vol=0.10,delay=0,bus=null){ if(!this.ctx||!save.settings.sound)return;
     const t=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type;o.frequency.setValueAtTime(freqA,t);
     o.frequency.exponentialRampToValueAtTime(Math.max(30,freqB),t+dur);
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.02); },
-  noiseBurst(dur,freq,vol=0.3,delay=0,type='bandpass'){ if(!this.ctx||!save.settings.sound)return;
+    o.connect(g);g.connect(bus||this.sfxBus||this.master);o.start(t);o.stop(t+dur+0.02); },
+  noiseBurst(dur,freq,vol=0.18,delay=0,type='bandpass',bus=null){ if(!this.ctx||!save.settings.sound)return;
     const t=this.ctx.currentTime+delay,len=Math.ceil(this.ctx.sampleRate*dur);
     const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
     const src=this.ctx.createBufferSource();src.buffer=buf;
     const f=this.ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;
     const g=this.ctx.createGain();g.gain.value=vol;
-    src.connect(f);f.connect(g);g.connect(this.master);src.start(t); },
+    src.connect(f);f.connect(g);g.connect(bus||this.sfxBus||this.master);src.start(t); },
   horn(){ // funny multi-tone desi truck horn (original synth)
-    [392,494,587].forEach((f,i)=>this.tone(f,f*0.94,0.42,'square',0.10,i*0.02));
-    this.tone(196,185,0.42,'square',0.07); if(typeof honkWorld==='function')honkWorld(); },
-  coin(){ this.tone(1568,1568,0.09,'sine',0.13); this.tone(2093,2093,0.16,'sine',0.13,0.07);
-    this.tone(2637,2637,0.2,'triangle',0.08,0.14); }, // cha-ching!
-  nearMissSnd(){ this.noiseBurst(0.28,1800,0.16); // whoosh
+    [392,494,587].forEach((f,i)=>this.tone(f,f*0.94,0.42,'square',0.055,i*0.02));
+    this.tone(196,185,0.42,'square',0.04); if(typeof honkWorld==='function')honkWorld(); },
+  coin(){ this.tone(1568,1568,0.09,'sine',0.08); this.tone(2093,2093,0.16,'sine',0.08,0.07);
+    this.tone(2637,2637,0.2,'triangle',0.05,0.14); }, // cha-ching!
+  nearMissSnd(){ this.noiseBurst(0.28,1800,0.10); // whoosh
     this.tone(620,980,0.16,'sawtooth',0.045,0.05); this.tone(980,720,0.18,'sawtooth',0.045,0.2); }, // voice-like 'arre wah!'
-  nosSnd(){ this.noiseBurst(0.55,900,0.2); this.tone(220,880,0.5,'sawtooth',0.06); },
-  levelUp(){ [523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,f,0.22,'triangle',0.14,i*0.11));
-    this.tone(131,98,0.5,'sine',0.22,0); this.tone(131,98,0.5,'sine',0.22,0.33); }, // fanfare + dhol
+  nosSnd(){ this.noiseBurst(0.55,900,0.12); this.tone(220,880,0.5,'sawtooth',0.04); },
+  levelUp(){ [523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,f,0.22,'triangle',0.09,i*0.11));
+    this.tone(131,98,0.5,'sine',0.14,0); this.tone(131,98,0.5,'sine',0.14,0.33); }, // fanfare + dhol
   tick(){ this.beep(1900,0.03,'square',0.035); },
   reverseBeep(){ this.beep(1046,0.14,'square',0.06); },
   cowMoo(){ this.tone(220,140,0.55,'sawtooth',0.07); this.tone(165,110,0.55,'triangle',0.09,0.03); },
-  breakerThud(){ this.tone(95,55,0.22,'sine',0.3); this.noiseBurst(0.12,300,0.15,0,'lowpass'); },
+  breakerThud(){ this.tone(95,55,0.22,'sine',0.18); this.noiseBurst(0.12,300,0.09,0,'lowpass'); },
   fanfare(){ this.levelUp(); },
   crash(){ if(!this.ctx||!save.settings.sound) return; const t=this.ctx.currentTime;
     const len=this.ctx.sampleRate*0.3, buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
     const src=this.ctx.createBufferSource(); src.buffer=buf;
     const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=500;
-    const g=this.ctx.createGain(); g.gain.value=.5; src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
-    this.tone(300,60,0.45,'sine',0.28,0.02); // cartoon boing drop
-    this.tone(140,70,0.4,'sine',0.34,0); this.tone(140,70,0.4,'sine',0.3,0.18); }, // dhol hits
+    const g=this.ctx.createGain(); g.gain.value=.28; src.connect(f); f.connect(g); g.connect(this.sfxBus||this.master); src.start(t);
+    this.tone(300,60,0.45,'sine',0.16,0.02); // cartoon boing drop
+    this.tone(140,70,0.4,'sine',0.20,0); this.tone(140,70,0.4,'sine',0.18,0.18); }, // dhol hits
   musicOn:false, musicTimer:null, musicStep:0,
   startMusic(){ if(!this.ctx||this.musicOn||!save.settings.music||!save.settings.sound)return;
     this.musicOn=true; const scale=[0,2,4,7,9,12,14,16], root=220;
     const bassLine=[0,0,7,0,5,5,7,10], mel=[4,7,9,7,4,2,4,0,4,7,9,12,9,7,4,2];
     const step=()=>{ if(!this.musicOn)return; const i=this.musicStep++;
       const bar=Math.floor(i/8)%2;
-      if(i%2===0)this.tone(120,55,0.16,'sine',0.20); // dhol bass
-      if(i%4===2)this.noiseBurst(0.07,2600,0.05); // tabla-ish snap
-      if(i%8===0)this.tone(root*Math.pow(2,bassLine[(i/8)%8|0]/12),root*Math.pow(2,bassLine[(i/8)%8|0]/12),0.42,'triangle',0.10);
-      const m=mel[i%16]; if(i%2===1||bar)this.tone(root*2*Math.pow(2,scale[m%8]/12),root*2*Math.pow(2,scale[m%8]/12),0.24,'triangle',0.045);
+      if(i%2===0)this.tone(120,55,0.16,'sine',0.16,0,this.musicBus); // dhol bass
+      if(i%4===2)this.noiseBurst(0.07,2600,0.035,0,'bandpass',this.musicBus); // tabla-ish snap
+      if(i%8===0)this.tone(root*Math.pow(2,bassLine[(i/8)%8|0]/12),root*Math.pow(2,bassLine[(i/8)%8|0]/12),0.42,'triangle',0.08,0,this.musicBus);
+      const m=mel[i%16]; if(i%2===1||bar)this.tone(root*2*Math.pow(2,scale[m%8]/12),root*2*Math.pow(2,scale[m%8]/12),0.24,'triangle',0.04,0,this.musicBus);
       this.musicTimer=setTimeout(step,215); };
     step(); },
   stopMusic(){ this.musicOn=false; if(this.musicTimer)clearTimeout(this.musicTimer); },
-  thunder(){ this.noiseBurst(1.1,140,0.4,0,'lowpass'); this.tone(70,38,1.0,'sine',0.25); }
+  thunder(){ this.noiseBurst(1.1,140,0.22,0,'lowpass'); this.tone(70,38,1.0,'sine',0.15); }
 };
 
 /* ============ Three.js scene ============ */
@@ -645,10 +665,15 @@ function roughTex(base=190,spread=55,size=256){ const k='r'+base+'_'+spread; if(
 function bumpTex(){ if(TEX.bump)return TEX.bump; const t=roughTex(128,90); TEX.bump=t; return t; }
 const paintCache={};
 function paintMat(color){ if(!paintCache[color]) paintCache[color]=new THREE.MeshPhysicalMaterial({
-  color,roughness:0.3,roughnessMap:roughTex(86,34,128),metalness:0.3,clearcoat:1,clearcoatRoughness:0.12,
-  clearcoatRoughnessMap:roughTex(52,26,128),envMapIntensity:1.25}); return paintCache[color]; }
-const glassMat=new THREE.MeshPhysicalMaterial({color:0x101c2a,roughness:0.06,metalness:0.1,
-  clearcoat:1,envMapIntensity:1.8,transparent:true,opacity:0.94});
+  color,roughness:0.22,roughnessMap:roughTex(70,30,128),metalness:0.45,clearcoat:1,clearcoatRoughness:0.07,
+  clearcoatRoughnessMap:roughTex(40,20,128),envMapIntensity:1.5,sheen:0.35,sheenRoughness:0.5,
+  sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.45)}); return paintCache[color]; }
+function contactShadow(len=4.6,wid=2.1,opacity=0.46){ // cheap blob shadow — grounds car on mobile (no shadow map)
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(wid*1.35,len*1.12),
+    new THREE.MeshBasicMaterial({map:glowTex(),color:0x000000,transparent:true,opacity,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; m.position.y=0.025; m.renderOrder=1; return m; }
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x0d1826,roughness:0.04,metalness:0.15,
+  clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:2.1,transparent:true,opacity:0.96});
 const chromeMat=new THREE.MeshStandardMaterial({color:0xd7dce6,roughness:0.18,metalness:1,envMapIntensity:1.5});
 const blackTrim=new THREE.MeshStandardMaterial({color:0x14161c,roughness:0.72,metalness:0.2});
 function extrudeProfile(pts,width,material,bevel=0.07){
@@ -717,6 +742,7 @@ function buildGLBSport(color){
     const rev=new THREE.MeshStandardMaterial({color:0xdddddd,emissive:0xffffff,emissiveIntensity:0.08});
     lampRefs.reverse.push(rev);
   });
+  g.add(contactShadow(4.6,2.05,0.48));
   g.userData.wheels=wheels; g.userData.len=4.5; g.userData.wid=1.95; g.userData.isGLB=true;
   return g;
 }
@@ -741,6 +767,13 @@ function buildVehicleMesh(type,color,variant=''){
     cal.position.set(0,r*0.3,-r*0.32); grp.add(cal);
     const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*0.17,r*0.17,w+0.06,12),blackTrim);
     cap.rotation.z=Math.PI/2; grp.add(cap);
+    [-1,1].forEach(sd=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(r*0.82,r*0.055,6,24),
+        new THREE.MeshStandardMaterial({color:0x2b2e36,roughness:0.9}));
+      ring.rotation.y=Math.PI/2; ring.position.x=sd*(w/2+0.005); grp.add(ring);
+      const lip=new THREE.Mesh(new THREE.TorusGeometry(r*0.58,r*0.045,6,24),chromeMat);
+      lip.rotation.y=Math.PI/2; lip.position.x=sd*(w/2+0.02); grp.add(lip); });
+    for(let i=0;i<5;i++){ const lug=new THREE.Mesh(new THREE.CylinderGeometry(r*0.055,r*0.055,w+0.09,6),chromeMat);
+      lug.rotation.z=Math.PI/2; lug.position.set(0,Math.cos(i*1.257)*r*0.3,Math.sin(i*1.257)*r*0.3); grp.add(lug); }
     grp.position.set(x,r,z); g.add(grp); wheels.push(grp); return grp; }
   const lampRefs={brake:[],indL:[],indR:[],reverse:[]}; g.userData.lampRefs=lampRefs;
   function lights(y,zf,zr,spread=0.62,glow=0.55){
@@ -754,13 +787,23 @@ function buildVehicleMesh(type,color,variant=''){
       tl.position.set(x,y+0.03,zr); g.add(tl);
       const tg=glowSprite(0xff2a30,glow*0.8,0.42); tg.position.set(x,y+0.03,zr+0.12); g.add(tg);
       lampRefs.brake.push({mat:tl.material,glow:tg});
+      const drl=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.045,0.05),
+        new THREE.MeshStandardMaterial({color:0xdff4ff,emissive:0xbfe8ff,emissiveIntensity:3.2}));
+      drl.position.set(x,y+0.11,zf-0.01); drl.rotation.y=x<0?0.18:-0.18; g.add(drl);
+      const fog=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.05,14),
+        new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffdf9a,emissiveIntensity:2.4}));
+      fog.rotation.x=Math.PI/2; fog.position.set(x*1.18,y-0.3,zf+0.02); g.add(fog);
       const indMat=new THREE.MeshStandardMaterial({color:0x7a4a00,emissive:0xff9500,emissiveIntensity:0.15});
       [[zf-0.02],[zr+0.02]].forEach(([zz])=>{ const ind=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.11,0.06),indMat);
         ind.position.set(x+Math.sign(x||1)*0.31,y,zz); g.add(ind); });
       (x<0?lampRefs.indL:lampRefs.indR).push(indMat);
       const rev=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.1,0.06),
         new THREE.MeshStandardMaterial({color:0xdddddd,emissive:0xffffff,emissiveIntensity:0.08}));
-      rev.position.set(x*0.55,y-0.17,zr+0.02); g.add(rev); lampRefs.reverse.push(rev.material); }); }
+      rev.position.set(x*0.55,y-0.17,zr+0.02); g.add(rev); lampRefs.reverse.push(rev.material); });
+    if(spread>0.3){ const barMat=new THREE.MeshStandardMaterial({color:0x7a0d12,emissive:0xff1e28,emissiveIntensity:1.6,roughness:0.25});
+      const rbar=new THREE.Mesh(new THREE.BoxGeometry(spread*1.55,0.055,0.05),barMat);
+      rbar.position.set(0,y+0.03,zr+0.01); g.add(rbar);
+      lampRefs.brake.push({mat:barMat,glow:glowSprite(0xff2a30,0.01,0)}); } }
   function mirrors(y,z,spread){ [-spread,spread].forEach(x=>{
     const arm=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.045,0.045),blackTrim);
     arm.position.set(x,y,z); g.add(arm);
@@ -853,6 +896,23 @@ function buildVehicleMesh(type,color,variant=''){
     const plate=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.17),
       new THREE.MeshBasicMaterial({map:boardTexture('DL 8C • 2026','#ffffff','#111')}));
     plate.position.set(0,0.62*s,2.32); g.add(plate);
+    const fplate=plate.clone(); fplate.position.set(0,0.44*s,-2.33); fplate.rotation.y=Math.PI; g.add(fplate);
+    // detailing: splitter, diffuser fins, hood lines, window chrome, shark-fin, repeaters
+    const splitter=new THREE.Mesh(new THREE.BoxGeometry(1.78*s,0.06,0.34),blackTrim);
+    splitter.position.set(0,0.2,-2.3); g.add(splitter);
+    for(let i=-2;i<=2;i++){ const fin=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.3),blackTrim);
+      fin.position.set(i*0.3*s,0.28,2.3); g.add(fin); }
+    [-0.5*s,0.5*s].forEach(x=>{ const hl2=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.02,1.15),blackTrim);
+      hl2.position.set(x,(suv?1.06:0.92),-1.72); hl2.rotation.x=0.06; g.add(hl2); });
+    [-0.85*s,0.85*s].forEach(x=>{ const trim=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.035,suv?2.3:1.9),chromeMat);
+      trim.position.set(x,(suv?1.16:1.0),0.28); g.add(trim);
+      const rep2=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.06,0.2),
+        new THREE.MeshStandardMaterial({color:0x7a4a00,emissive:0xff9500,emissiveIntensity:0.7}));
+      rep2.position.set(x*1.12,0.82*s,-1.02); g.add(rep2); });
+    const fin2=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.24,4),paint);
+    fin2.position.set(0,roofY+0.13,suv?1.05:0.62); fin2.rotation.y=Math.PI/4; fin2.scale.z=2.1; g.add(fin2);
+    const wiper2=new THREE.Mesh(new THREE.BoxGeometry(0.85*s,0.025,0.05),blackTrim);
+    wiper2.position.set(0,(suv?1.14:0.98),-1.18); wiper2.rotation.z=0.1; g.add(wiper2);
     // spoiler + exhausts (sporty player look)
     if(!suv&&type!=='police'){ [-0.66,0.66].forEach(x=>{
         const leg=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.24,0.3),blackTrim);
@@ -983,6 +1043,7 @@ function buildVehicleMesh(type,color,variant=''){
     wheel(-0.84*s,1.45,0.38*s,0.3);wheel(0.84*s,1.45,0.38*s,0.3);
     g.userData.len=4.3; g.userData.wid=1.9*s;
   }
+  g.add(contactShadow(g.userData.len||4.4,g.userData.wid||1.9,type==='bike'?0.4:0.58));
   g.userData.wheels=wheels;
   return g;
 }
@@ -1596,7 +1657,7 @@ function applyZone(zone,announce=false){
   if(changed&&announce&&G.state==='playing'){
     const b=$('zoneBanner'); b.querySelector('.zname').textContent=zone.name;
     b.querySelector('.zsub').textContent=zone.sub; b.classList.add('on');
-    clearTimeout(b._h); b._h=setTimeout(()=>b.classList.remove('on'),2600);
+    clearTimeout(b._h); b._h=setTimeout(()=>b.classList.remove('on'),1750);
     AudioSys.tone(392,392,0.18,'triangle',0.1); AudioSys.tone(587,587,0.28,'triangle',0.1,0.14); }
 }
 function buildPerson(color){
@@ -1869,7 +1930,7 @@ function crash(otherMesh,oncoming,isPolice=false){
 const $=id=>document.getElementById(id);
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.opacity=1;
-  clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,1500); }
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity=0,1250); }
 function updateCoins(){ $('coinsTop').textContent=save.coins.toLocaleString('en-IN'); $('bestDist').textContent=Math.round(save.bestRun).toLocaleString('en-IN'); const bl=$('bestLevel'); if(bl)bl.textContent=save.highestLevel||1; }
 function clearEntities(){ traffic.forEach(t=>scene.remove(t.mesh)); police.forEach(p=>scene.remove(p.mesh));
   checkpoints.forEach(c=>scene.remove(c)); traffic=[];police=[];checkpoints=[];
@@ -1890,7 +1951,9 @@ function startRun(mode){
   $('objective').textContent={levels:'🏆 Level target paar karo!',endless:'🏁 Endless Highway — near misses earn coins!',police:'🚓 Escape the police! Drive clean to lose stars',
     timetrial:'⏱ Reach the glowing checkpoint!',free:'🌅 Free Drive — enjoy the highway'}[mode];
   $('levelHud').style.display=mode==='levels'?'':'none'; updateLevelHud();
-  resetGestures(); toast('GO! 🚦'); Poki.gameplayStart(); AudioSys.startMusic(); applyZone(zoneAt(0),true); showGestureHints();
+  resetGestures(); toast('GO! 🚦');
+  { const ob=$('objective'); ob.style.opacity=1; clearTimeout(ob._h);
+    if(mode!=='timetrial') ob._h=setTimeout(()=>{ if(G.state==='playing')ob.style.opacity=0; },1900); } Poki.gameplayStart(); AudioSys.startMusic(); applyZone(zoneAt(0),true); showGestureHints();
 }
 function setupLevel(n,first=false){ G.level=n; G.lvlDef=levelDef(n); G.lvlStartDist=G.runDist; G.lvlStartNear=G.nearRun;
   save.level=n; save.highestLevel=Math.max(save.highestLevel||1,n); persist();
@@ -1978,17 +2041,17 @@ function updatePlayer(dt){
     spawnP('sparks',player.position.x-0.55,0.35,player.position.z+2.4,3,0.5,0.6,0.4,7);
     spawnP('sparks',player.position.x+0.55,0.35,player.position.z+2.4,3,0.5,0.6,0.4,7);
     if(Math.random()<dt*8)AudioSys.beep(880,.08,'sawtooth',.03); }
-  else G.nos=Math.min(st.nosTank,G.nos+dt*1.6);
+  else G.nos=Math.min(st.nosTank,G.nos+dt*(9+save.upg.nos*1.5)); // auto-refill over time (+near-miss bonus)
   if(gas) G.speed+=st.accel*dt*(1-Math.max(0,G.speed)/ (st.top*1.25));
   if(brake){ if(G.speed>0.6) G.speed-=st.brake*dt; else G.speed=Math.max(-9,G.speed-9*dt); }
-  if(!gas&&!brake) G.speed-=G.speed*0.32*dt + Math.sign(G.speed)*1.1*dt;
+  if(!gas&&!brake) G.speed-=G.speed*0.5*dt + Math.sign(G.speed)*2.0*dt; // release = gentle coast/brake
   if(inp('hand')&&Math.abs(G.speed)>4){ G.speed-=G.speed*0.85*dt; }
   G.speed=clamp(G.speed,-9,st.top*(G.nosOn?1.32:1));
   if(Math.abs(G.speed)<0.12&&!gas&&!brake) G.speed=0;
   // steering: speed-sensitive, smoothed
-  const maxSteer=0.62/(1+Math.abs(G.speed)*0.028);
+  const maxSteer=0.7/(1+Math.abs(G.speed)*0.028);
   G.steer=lerp(G.steer,steerIn*maxSteer,dt*(inp('hand')?7:5.5));
-  const yawRate=G.steer*clamp(Math.abs(G.speed)/9,0,1.6)*st.grip*gripFactor*(inp('hand')?1.55:1);
+  const yawRate=G.steer*clamp(Math.abs(G.speed)/6,0,1.6)*st.grip*gripFactor*(inp('hand')?1.55:1);
   G.heading=clamp(G.heading+yawRate*dt*Math.sign(G.speed||1),-0.85,0.85);
   if(steerIn===0) G.heading=lerp(G.heading,0,dt*2.6);
   player.position.x+=Math.sin(G.heading)*G.speed*dt;
@@ -2056,7 +2119,8 @@ function gearRpm(){ const kmh=Math.abs(G.speed)*3.6;
   return{gear:String(g),rpm:clamp(0.28+0.72*(kmh-lo)/Math.max(8,hi-lo),0.15,1)}; }
 function updateHUD(){ checkLevel();
   $('nosBar').style.width=clamp(G.nos/stats().nosTank*100,0,100)+'%';
-  $('nosWrap').classList.toggle('boost',!!G.nosOn);
+  { const nb=$('nosBtn'); if(nb){ nb.classList.toggle('boost',!!G.nosOn);
+    nb.classList.toggle('empty',G.nos<4&&!G.nosOn); } }
   const gr=gearRpm(); $('gear').textContent=gr.gear;
   $('rpmFill').style.width=Math.round(gr.rpm*100)+'%';
   $('speed').textContent=Math.round(Math.abs(G.speed)*3.6);
@@ -2188,11 +2252,14 @@ function updateCamera(dt){
   } else if(G.camMode===3){ // high chase
     targetPos=new THREE.Vector3(p.x-Math.sin(G.heading)*4,13,p.z+17);
     camPos.lerp(targetPos,dt*3.4); look=new THREE.Vector3(p.x,0.6,p.z-16);
-  } else { // chase
-    const back=9.2+Math.abs(G.speed)*0.05, h=3.15+Math.abs(G.speed)*0.016;
+  } else { // chase — close & low so car bada dikhe
+    const back=6.2+Math.abs(G.speed)*0.03, h=2.15+Math.abs(G.speed)*0.01;
     targetPos=new THREE.Vector3(p.x-Math.sin(G.heading)*back*0.55,h,p.z+back);
-    camPos.lerp(targetPos,dt*4.2);
-    look=new THREE.Vector3(p.x+Math.sin(G.heading)*9,1.0,p.z-13);
+    // Z locked to car (lerp on Z lags metres behind at speed -> car looks tiny)
+    camPos.x=lerp(camPos.x,targetPos.x,Math.min(1,dt*6));
+    camPos.y=lerp(camPos.y,targetPos.y,Math.min(1,dt*6));
+    camPos.z=targetPos.z;
+    look=new THREE.Vector3(p.x+Math.sin(G.heading)*7,0.92,p.z-10);
   }
   camera.position.copy(camPos);
   if(G.shake>0){ G.shake=Math.max(0,G.shake-dt*2.2);
@@ -2203,7 +2270,7 @@ function updateCamera(dt){
     camera.position.y+=rand(-1,1)*(spdR-0.55)*0.07; }
   const fx=document.getElementById('fx');
   if(fx) fx.style.opacity=(G.state==='playing'?clamp((spdR-0.42)*1.15,0,0.85):0).toFixed(3);
-  const targetFov=68+spdR*16+(G.nosOn?9:0);
+  const targetFov=64+spdR*14+(G.nosOn?8:0);
   if(Math.abs(camera.fov-targetFov)>0.1){ camera.fov=lerp(camera.fov,targetFov,dt*3); camera.updateProjectionMatrix(); }
 }
 
@@ -2291,7 +2358,7 @@ function toMenu(){ G.state='menu'; resetGestures(); hideGestureHints(); AudioSys
 
 /* ============ Touch gestures (ultra, button-free driving) ============ */
 const gesturePointers=new Map();
-let lastTap={t:0,x:0,y:0}, nosLatchUntil=0, nosLatchTimer=null, hornGesture=false, hintTimer=null;
+let lastTap={t:0,x:0,y:0}, nosLatchUntil=0, nosLatchTimer=null, hornGesture=false, hintTimer=null, nosBtnHeld=false;
 function haptic(p){ try{ if(window.__ITE_TOUCHED__&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)&&navigator.vibrate)navigator.vibrate(p); }catch(e){} }
 function rippleAt(x,y,color){
   const layer=$('rippleLayer'); if(!layer)return;
@@ -2303,22 +2370,24 @@ function showGestureHints(){
   const h=$('gestureHints'); if(!h)return;
   if(!(navigator.maxTouchPoints>0||'ontouchstart' in window))return;
   h.classList.add('on'); clearTimeout(hintTimer);
-  hintTimer=setTimeout(()=>h.classList.remove('on'),5000);
+  hintTimer=setTimeout(()=>h.classList.remove('on'),1800);
 }
 function hideGestureHints(){ const h=$('gestureHints'); if(h)h.classList.remove('on'); clearTimeout(hintTimer); }
 function recomputeGestures(){
   gKeys.left=gKeys.right=gKeys.gas=gKeys.brake=false;
   if(!hornGesture) gesturePointers.forEach(pt=>{
     if(pt.side==='left')gKeys.left=true; else if(pt.side==='right')gKeys.right=true;
-    if(pt.swipe==='gas')gKeys.gas=true; else if(pt.swipe==='brake')gKeys.brake=true;
+    if(pt.swipe==='brake')gKeys.brake=true;
+    else gKeys.gas=true; // touch hold anywhere = auto-accelerate
   });
-  gKeys.nos=Date.now()<nosLatchUntil;
+  if(gKeys.brake)gKeys.gas=false;
+  gKeys.nos=nosBtnHeld||Date.now()<nosLatchUntil;
   const gl=$('steerGlowL'),gr=$('steerGlowR');
   if(gl)gl.classList.toggle('on',!!gKeys.left);
   if(gr)gr.classList.toggle('on',!!gKeys.right);
 }
 function resetGestures(){
-  gesturePointers.clear(); hornGesture=false; nosLatchUntil=0;
+  gesturePointers.clear(); hornGesture=false; nosLatchUntil=0; nosBtnHeld=false;
   clearTimeout(nosLatchTimer);
   Object.keys(gKeys).forEach(k=>gKeys[k]=false);
   const gl=document.getElementById('steerGlowL'),gr=document.getElementById('steerGlowR');
@@ -2333,7 +2402,7 @@ function triggerNosGesture(x,y){
 function bindGestures(){
   const layer=$('gestureLayer'); if(!layer)return;
   document.addEventListener('pointerdown',e=>{ if(e.isTrusted)window.__ITE_TOUCHED__=true; },true);
-  const sideOf=x=>x<window.innerWidth/2?'left':'right';
+  const sideOf=x=>x<window.innerWidth*0.42?'left':(x>window.innerWidth*0.58?'right':'centre'); // centre hold = straight + gas
   layer.addEventListener('contextmenu',e=>e.preventDefault());
   layer.addEventListener('pointerdown',e=>{
     if(G.state!=='playing')return;
@@ -2342,7 +2411,8 @@ function bindGestures(){
     const now=Date.now(), side=sideOf(e.clientX);
     const pt={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:now,side,swipe:null,moved:0};
     gesturePointers.set(e.pointerId,pt);
-    rippleAt(e.clientX,e.clientY,side==='left'?'#ff8a1e':'#2ee06f'); haptic(8);
+    hideGestureHints(); // first touch par hints turant gayab
+    rippleAt(e.clientX,e.clientY,side==='left'?'#ff8a1e':side==='right'?'#2ee06f':'#ffd60a'); haptic(8);
     if(gesturePointers.size===2){
       const first=[...gesturePointers.values()][0];
       if(now-first.t<450){ // two-finger tap = horn
@@ -2364,8 +2434,7 @@ function bindGestures(){
     e.preventDefault();
     pt.x=e.clientX; pt.y=e.clientY; pt.side=sideOf(e.clientX); // drag across halves re-steers
     const dy=e.clientY-pt.sy; pt.moved=Math.max(pt.moved,Math.hypot(e.clientX-pt.sx,dy));
-    if(dy<-46){ if(pt.swipe!=='gas'){pt.swipe='gas'; rippleAt(e.clientX,e.clientY,'#2ee06f'); haptic(14);} }
-    else if(dy>46){ if(pt.swipe!=='brake'){pt.swipe='brake'; rippleAt(e.clientX,e.clientY,'#ff3b30'); haptic(14);} }
+    if(dy>46){ if(pt.swipe!=='brake'){pt.swipe='brake'; rippleAt(e.clientX,e.clientY,'#ff3b30'); haptic(14);} }
     else if(Math.abs(dy)<16) pt.swipe=null;
     recomputeGestures();
   },{passive:false});
@@ -2380,6 +2449,12 @@ function bindGestures(){
   };
   layer.addEventListener('pointerup',endPointer);
   layer.addEventListener('pointercancel',endPointer);
+  const nb=$('nosBtn');
+  if(nb){ const on=e=>{ e.preventDefault(); e.stopPropagation(); if(G.state!=='playing')return;
+      AudioSys.init(); nosBtnHeld=true; hideGestureHints(); haptic(16); recomputeGestures(); };
+    const off=e=>{ e.preventDefault(); e.stopPropagation(); nosBtnHeld=false; recomputeGestures(); };
+    nb.addEventListener('pointerdown',on,{passive:false});
+    ['pointerup','pointercancel','pointerleave','contextmenu'].forEach(ev=>nb.addEventListener(ev,off,{passive:false})); }
   document.addEventListener('gesturestart',e=>e.preventDefault());
 }
 
@@ -2405,7 +2480,7 @@ function bindUI(){
   $('againBtn').onclick=()=>startRun(G.mode);
   $('menuBtn').onclick=()=>toMenu();
   $('muteBtn').onclick=()=>{ save.settings.sound=!save.settings.sound; $('sndChk').checked=save.settings.sound;
-    $('muteBtn').textContent=save.settings.sound?'🔊':'🔇'; if(AudioSys.master)AudioSys.master.gain.value=save.settings.sound?0.9:0; persist(); };
+    $('muteBtn').textContent=save.settings.sound?'🔊':'🔇'; AudioSys.applyVolumes(); persist(); };
   $('rewardBtn').onclick=async e=>{ e.target.disabled=true;
     const ok=await Poki.rewardedBreak();
     if(ok){ save.coins+=250; persist(); refreshGarage(); toast('🎁 +250 🪙'); }
@@ -2428,7 +2503,10 @@ function bindUI(){
   $('gradeSel').onchange=e=>{ save.settings.grade=e.target.value; applyGrade(); persist(); };
   $('hdriChk').onchange=e=>{ save.settings.hdriSky=e.target.checked; applyHDRIsky(); persist(); };
   $('sndChk').onchange=e=>{ save.settings.sound=e.target.checked; $('muteBtn').textContent=e.target.checked?'🔊':'🔇';
-    if(AudioSys.master)AudioSys.master.gain.value=e.target.checked?0.9:0; if(!e.target.checked)AudioSys.stopMusic(); persist(); };
+    AudioSys.applyVolumes(); if(!e.target.checked)AudioSys.stopMusic(); persist(); };
+  [['volMaster','volMaster'],['volMusic','volMusic'],['volSfx','volSfx']].forEach(([id,key])=>{
+    const el=$(id); if(!el)return; el.value=Math.round((save.settings[key]??0.8)*100);
+    el.oninput=()=>{ save.settings[key]=el.value/100; AudioSys.init(); AudioSys.applyVolumes(); persist(); }; });
   $('musChk').onchange=e=>{ save.settings.music=e.target.checked; persist();
     if(e.target.checked){ AudioSys.init(); AudioSys.startMusic(); } else AudioSys.stopMusic(); };
   $('zoneSel').value=save.settings.zone||'auto';
@@ -2497,7 +2575,7 @@ window.__ITE_TEST__={ G, save:()=>save, startRun, endRun, keys,
   forceWanted:n=>{G.wanted=n;}, levelDef, setupLevel, checkLevel, VEHICLES, stats, refreshGarage,
   zoneAt, applyZone, spawnCow, spawnPed, spawnBreaker, honkWorld, claimDailyReward, checkAchievements,
   cows:()=>cows, peds:()=>peds, breakers:()=>breakers, AudioSys, gKeys, inp,
-  gesturePointers:()=>gesturePointers.size, showGestureHints, resetGestures, version:'2.3.0' };
+  gesturePointers:()=>gesturePointers.size, showGestureHints, resetGestures, nosBtnHeld:()=>nosBtnHeld, camera:()=>camera, version:'2.4.0' };
 </script>
 </body>
 </html>
