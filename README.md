@@ -2,7 +2,9 @@
 
 A free 3D browser driving game set on India's highways. Dodge trucks, buses, autos and bikes, thread past dhabas and toll plazas, earn coins with near misses, upgrade your ride in the garage — and when the wanted stars rise, outrun the police.
 
-**Play:** open `index.html` from any static host (or `python3 -m http.server` locally). No build step, no install.
+**▶ Play now (free, in browser):** https://itspsr.github.io/indian-traffic-escape/
+
+**Play locally:** open `index.html` from any static host (or `python3 -m http.server` locally). No build step, no install.
 
 ![Cover](assets/cover-1920x1080.png)
 
